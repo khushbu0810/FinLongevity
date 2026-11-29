@@ -173,4 +173,59 @@ export class FinancialEngineComponent {
   scoreWidth(v: number | undefined): number { return Math.max(0, Math.min(100, Number(v) || 0)); }
   scenarioBarWidth(value: number, scenarios: RetirementResult['scenarios']): number { const max = Math.max(1, ...scenarios.map(s => Number(s.projectedCorpus) || 0)); return Math.max(2, Math.min(100, (Math.max(0, value) / max) * 100)); }
   formatAge(age: number | null | undefined): string { return age == null ? 'Not exhausted' : `Age ${age}`; }
+
+  // Chart helpers: all visual values are derived from the actual API response.
+  barWidth(value: number | null | undefined, max: number | null | undefined): number {
+    const ceiling = Math.max(1, Number(max) || 0);
+    return Math.max(0, Math.min(100, ((Number(value) || 0) / ceiling) * 100));
+  }
+  balanceGradient(assets: number | null | undefined, liabilities: number | null | undefined): string {
+    const a = Math.max(0, Number(assets) || 0);
+    const l = Math.max(0, Number(liabilities) || 0);
+    const total = a + l;
+    const assetShare = total > 0 ? (a / total) * 100 : 50;
+    return `conic-gradient(#10a99a 0 ${assetShare}%, #f3ad45 ${assetShare}% 100%)`;
+  }
+  private chartPoints<T>(items: T[], value: (item: T) => number, top = 25, bottom = 190): string {
+    if (!items?.length) return '';
+    const values = items.map(item => Math.max(0, Number(value(item)) || 0));
+    const max = Math.max(1, ...values);
+    const left = 42, right = 744;
+    return values.map((v, i) => {
+      const x = items.length === 1 ? right : left + (i / (items.length - 1)) * (right - left);
+      const y = bottom - (v / max) * (bottom - top);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+  }
+  corpusLinePoints(points: ProjectionPoint[]): string {
+    return this.chartPoints(points, p => p.projectedCorpus, 25, 205);
+  }
+  corpusAreaPoints(points: ProjectionPoint[]): string {
+    const line = this.corpusLinePoints(points);
+    if (!line) return '';
+    return `42,205 ${line} 744,205`;
+  }
+  corpusLastX(points: ProjectionPoint[]): number {
+    return points?.length ? 744 : 42;
+  }
+  corpusLastY(points: ProjectionPoint[]): number {
+    if (!points?.length) return 205;
+    const max = Math.max(1, ...points.map(p => Math.max(0, Number(p.projectedCorpus) || 0)));
+    return 205 - (Math.max(0, Number(points[points.length - 1].projectedCorpus) || 0) / max) * 180;
+  }
+  decumulationLinePoints(points: DecumulationPoint[]): string {
+    return this.chartPoints(points, p => p.closingCorpus, 25, 190);
+  }
+  decumulationAreaPoints(points: DecumulationPoint[]): string {
+    const line = this.decumulationLinePoints(points);
+    return line ? `42,190 ${line} 744,190` : '';
+  }
+  retirementMonthlyMax(result: RetirementResult): number {
+    return Math.max(1, Number(result.retirementProjection.projectedMonthlyRetirementIncome) || 0,
+      Number(result.retirementProjection.projectedMonthlyRetirementExpenses) || 0);
+  }
+  maxRetirementExpense(result: RetirementResult): number {
+    return Math.max(1, ...(result.retirementProjection.retirementExpenseBreakdown || [])
+      .map(item => Number(item.projectedMonthlyAmount) || 0));
+  }
 }

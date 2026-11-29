@@ -3,12 +3,19 @@ spring:
     name: investment-service
   config:
     import: configserver:http://localhost:8012
+
+
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
       group-id: investment-service-group
       auto-offset-reset: earliest
-      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.core.events
+        spring.json.value.default.type: com.example.core.events.PaymentStatusEvent
+        spring.json.use.type.headers: false
 
 # OpenAPI documentation
 springdoc:

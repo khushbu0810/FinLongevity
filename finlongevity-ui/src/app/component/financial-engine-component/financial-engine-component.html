@@ -1,374 +1,898 @@
+<!-- TOASTS -->
+<div class="toast-stack" aria-live="polite">
+  @if(message()){<div class="alert success-alert"><span class="alert-icon">✓</span>{{message()}}</div>}
+  @if(error()){<div class="alert error-alert"><span class="alert-icon">!</span>{{error()}}</div>}
+</div>
+
+<!-- HEADER -->
 <section class="page-heading">
-  <div><span class="eyebrow">FINANCIAL INTELLIGENCE</span>
+  <div>
+    <span class="eyebrow">Financial intelligence</span>
     <h1>Financial engine</h1>
     <p>Understand your financial health, longevity score and retirement readiness.</p>
   </div>
-  <div class="heading-actions"><button class="secondary-btn" (click)="openSnapshot()">Analyze custom
-    snapshot</button><button class="primary-btn" [disabled]="analyzing()"
-                             (click)="analyzeMyFinancials()">{{analyzing()?'Analyzing…':'✦ Analyze my finances'}}</button></div>
-</section>
-@if(message()){<div class="alert success-alert">{{message()}}</div>}@if(error()){<div class="alert error-alert">
-  {{error()}}</div>}
-
-<section class="retirement-prefill-panel">
-  <div class="panel-heading">
-    <div>
-      <span class="eyebrow">CONNECTED FINANCIAL DATA</span>
-      <h2>Retirement planning prefill</h2>
-      <p>Load saved customer, investment valuation and debt information before building a projection.</p>
-    </div>
-    <button class="primary-btn" type="button" [disabled]="prefillLoading()" (click)="loadRetirementPrefill()">
-      {{ prefillLoading() ? 'Loading…' : '↻ Load my financial data' }}
+  <div class="heading-actions">
+    <button class="secondary-btn" (click)="openSnapshot()">Analyze custom snapshot</button>
+    <button class="primary-btn" [disabled]="analyzing()" (click)="analyzeMyFinancials()">
+      @if(analyzing()){<span class="spinner"></span>}
+      {{analyzing()?'Analyzing…':'✦ Analyze my finances'}}
     </button>
   </div>
-  <form [formGroup]="prefillForm" class="prefill-controls" (ngSubmit)="loadRetirementPrefill()">
-    <label>Currency<input maxlength="3" formControlName="currency" /></label>
-    <label>Maximum valuation age (days)<input type="number" min="0" max="3650" formControlName="maximumValuationAgeDays" /></label>
-    <label>Planned retirement age <span class="muted">(optional)</span><input type="number" min="1" max="120" formControlName="plannedRetirementAge" placeholder="Enter age to assess debt overlap" /></label>
-    <button class="outline-btn" type="submit" [disabled]="prefillLoading() || prefillForm.invalid">Load prefill</button>
-  </form>
-  @if(retirementPrefill();as prefill){
-  <div class="prefill-metrics">
-    <article><small>Current retirement corpus</small><strong>{{prefill.currentRetirementCorpus|currency:prefill.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Current monthly income</small><strong>{{prefill.currentMonthlyIncome|currency:prefill.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Current monthly expenses</small><strong>{{prefill.currentMonthlyExpenses|currency:prefill.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Current age</small><strong>{{prefill.currentAge ?? 'Not available'}}</strong></article>
-  </div>
-  <div class="prefill-actions">
-    <button class="primary-btn" type="button" (click)="applyRetirementPrefill()">Apply available values to retirement form</button>
-    <span class="muted">Contribution, retirement age, return and inflation assumptions are not inferred.</span>
-  </div>
-  @if(prefill.missingPlanningInputs?.length){<div class="prefill-notes"><strong>Still needed for a complete plan</strong><ul>@for(item of prefill.missingPlanningInputs;track item){<li>{{item}}</li>}</ul></div>}
-  @if(prefill.expenseSuggestions?.length){
-  <div class="prefill-table-wrap"><h3>Expense suggestions from your records</h3><div class="prefill-table">
-    <div class="prefill-table-head"><span>Expense</span><span>Source category</span><span>Suggested category</span><span>Monthly amount</span></div>
-    @for(item of prefill.expenseSuggestions;track item.sourceExpenseId){<div class="prefill-table-row">
-    <strong>{{item.sourceExpenseName}}</strong><span>{{label(item.sourceExpenseCategory)}} · {{label(item.sourceFrequency)}}</span><span>{{label(item.suggestedCategory)}}</span><span>{{item.currentMonthlyAmount|currency:prefill.currency:'symbol':'1.0-0'}}</span>
-  </div>}
-  </div></div>
-  }
-  @if(prefill.investmentValuations?.length){
-  <div class="prefill-table-wrap"><h3>Investment valuation evidence</h3><p class="muted">These values are evidence only and are not automatically added to your retirement corpus.</p>
-    <div class="prefill-table">
-      <div class="prefill-table-head"><span>Investment</span><span>Principal</span><span>Recorded value</span><span>Usable value</span><span>Status</span></div>
-      @for(item of prefill.investmentValuations;track item.investmentId){<div class="prefill-table-row">
-      <strong>{{item.productName}}</strong><span>{{item.netInvestedPrincipal|currency:item.currency:'symbol':'1.0-0'}}</span>
-      <span>{{item.recordedMarketValue==null?'—':(item.recordedMarketValue|currency:item.currency:'symbol':'1.0-0')}}</span>
-      <span>{{item.usableMarketValue==null?'—':(item.usableMarketValue|currency:item.currency:'symbol':'1.0-0')}}</span>
-      <span class="status-pill" [class.negative]="item.stale" [class.positive]="item.valuationStatus==='AVAILABLE' && !item.stale">{{item.stale?'STALE':label(item.valuationStatus)}}</span>
-    </div>}
+</section>
+
+<!-- TOP ROW: latest analysis + KPIs side by side -->
+@if(dashboard()?.latestAnalysis || selected()){
+<div class="flow top-row">
+  @if(dashboard()?.latestAnalysis;as latest){
+  <section class="latest-banner">
+    <div class="latest-copy">
+      <span class="eyebrow">Latest saved analysis</span>
+      <h2>{{label(latest.analysisType)}}</h2>
+      <p>{{latest.asOfDate|date:'longDate'}} · {{label(latest.status)}}</p>
+      <span class="status-pill" [class.positive]="healthClass(latest.healthBand||'')==='positive'"
+        [class.negative]="healthClass(latest.healthBand||'')==='negative'">{{label(latest.healthBand||'Not
+        rated')}}</span>
     </div>
+    <div class="latest-score"><strong>{{latest.longevityScore??'—'}}</strong><span>Longevity score</span></div>
+  </section>
+  }
+  @if(selected();as a){
+  <section class="kpi-grid w2">
+    <article class="kpi kpi-blue"><small>Net
+        worth</small><strong>{{a.netWorth|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+      <span class="kpi-bar"><i [style.width.%]="barWidth(a.netWorth, a.totalAssets)"></i></span>
+    </article>
+    <article class="kpi kpi-teal"><small>Monthly
+        income</small><strong>{{a.monthlyIncome|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+      <span class="kpi-bar"><i style="width:100%"></i></span>
+    </article>
+    <article class="kpi kpi-amber"><small>Monthly
+        expenses</small><strong>{{a.monthlyExpenses|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+      <span class="kpi-bar"><i [style.width.%]="barWidth(a.monthlyExpenses, a.monthlyIncome)"></i></span>
+    </article>
+    <article class="kpi kpi-rose"><small>Monthly debt
+        payments</small><strong>{{a.monthlyDebtPayments|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+      <span class="kpi-bar"><i [style.width.%]="barWidth(a.monthlyDebtPayments, a.monthlyIncome)"></i></span>
+    </article>
+  </section>
+  }
+</div>
+}
+
+<!-- ANALYSIS RESULT -->
+@if(engineResult();as r){
+<section class="card analysis-result">
+  <div class="result-heading">
+    <div><span class="eyebrow">Analysis result</span>
+      <h2>Your financial health snapshot</h2>
+      <p>Analysis generated {{r.analysis.createdAt|date:'medium'}}</p>
+    </div>
+    <span class="status-pill" [class.positive]="healthClass(r.analysis.healthBand||'')==='positive'"
+      [class.negative]="healthClass(r.analysis.healthBand||'')==='negative'">{{label(r.analysis.healthBand||'')}}</span>
   </div>
-  }
-  @if(prefill.warnings?.length){<div class="prefill-notes warning-notes"><strong>Data warnings</strong><ul>@for(w of prefill.warnings;track w){<li>{{w}}</li>}</ul></div>}
-  }
-  @if(debtAssessment();as debt){
-  <div class="debt-assessment-block">
-    <div class="panel-heading"><div><h3>Debt at retirement assessment</h3><p class="muted">Assessment as of {{debt.asOfDate|date:'mediumDate'}} · {{debt.plannedRetirementAge==null?'Retirement age not supplied':'Planned retirement age '+debt.plannedRetirementAge}}</p></div>
-      <button class="outline-btn" type="button" [disabled]="debtLoading()" (click)="refreshDebtAssessment()">{{debtLoading()?'Refreshing…':'Refresh debt assessment'}}</button>
+
+  <div class="flow">
+    @if(r.longevityScore;as s){
+    <div class="score-layout">
+      <div class="score-circle" [style.--score]="s.score"><strong>{{s.score}}</strong><small>/ 100</small></div>
+      <div class="score-copy">
+        <h3>Financial longevity score</h3>
+        <p>{{s.explanation}}</p>
+        <div class="score-components">
+          <span class="chip chip-blue">Savings {{s.savingsComponent|number:'1.0-1'}}</span>
+          <span class="chip chip-teal">Emergency fund {{s.emergencyFundComponent|number:'1.0-1'}}</span>
+          <span class="chip chip-rose">Debt burden {{s.debtBurdenComponent|number:'1.0-1'}}</span>
+          <span class="chip chip-amber">Net worth {{s.netWorthComponent|number:'1.0-1'}}</span>
+        </div>
+      </div>
     </div>
-    <div class="prefill-metrics">
-      <article><small>Outstanding debt</small><strong>{{debt.summary.totalOutstandingDebt|currency:debt.currency:'symbol':'1.0-0'}}</strong></article>
-      <article><small>Monthly EMI</small><strong>{{debt.summary.totalMonthlyEmi|currency:debt.currency:'symbol':'1.0-0'}}</strong></article>
-      <article><small>Estimated debt at retirement</small><strong>{{debt.summary.estimatedOutstandingAtRetirementForAssessedLiabilities|currency:debt.currency:'symbol':'1.0-0'}}</strong></article>
-      <article><small>Continuing into retirement</small><strong>{{debt.summary.continuingIntoRetirementCount}}</strong></article>
-    </div>
-    @if(debt.liabilities?.length){<div class="prefill-table-wrap"><div class="prefill-table">
-    <div class="prefill-table-head"><span>Liability</span><span>Outstanding</span><span>EMI</span><span>Payoff estimate</span><span>At retirement</span></div>
-    @for(item of debt.liabilities;track item.liabilityId){<div class="prefill-table-row">
-    <strong>{{item.name}}</strong><span>{{item.outstandingAmount|currency:item.currency:'symbol':'1.0-0'}}</span>
-    <span>{{item.monthlyEmi==null?'—':(item.monthlyEmi|currency:item.currency:'symbol':'1.0-0')}}</span>
-    <span>{{item.estimatedPayoffDate?(item.estimatedPayoffDate|date:'mediumDate'):'Not estimated'}}</span>
-    <span>{{label(item.assessmentStatus)}} · {{item.estimatedBalanceAtRetirement==null?'—':(item.estimatedBalanceAtRetirement|currency:item.currency:'symbol':'1.0-0')}}</span>
-  </div>}
-  </div></div>}
-    @if(debt.warnings?.length){<div class="prefill-notes warning-notes"><strong>Debt assessment notes</strong><ul>@for(w of debt.warnings;track w){<li>{{w}}</li>}</ul></div>}
+    }
+    @if(r.financialSnapshot?.cashFlow;as cf){
+    <article class="chart-card">
+      <div class="chart-title">
+        <div><span class="eyebrow">Monthly movement</span>
+          <h3>Cash flow at a glance</h3>
+        </div><span class="chart-icon">↗</span>
+      </div>
+      <div class="cashflow-bars">
+        <div class="cashflow-bar-row">
+          <div>
+            <span>Income</span><strong>{{cf.monthlyIncome|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i class="bar-income"
+              [style.width.%]="barWidth(cf.monthlyIncome, cf.monthlyIncome)"></i></div>
+        </div>
+        <div class="cashflow-bar-row">
+          <div>
+            <span>Expenses</span><strong>{{cf.monthlyExpenses|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i class="bar-expense"
+              [style.width.%]="barWidth(cf.monthlyExpenses, cf.monthlyIncome)"></i></div>
+        </div>
+        <div class="cashflow-bar-row">
+          <div><span>Debt
+              payments</span><strong>{{cf.monthlyDebtPayments|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i class="bar-debt"
+              [style.width.%]="barWidth(cf.monthlyDebtPayments, cf.monthlyIncome)"></i></div>
+        </div>
+      </div>
+      <div class="chart-footnote"><span>Monthly
+          surplus</span><strong>{{cf.monthlySurplus|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong></div>
+    </article>
+    }
+    @if(r.financialSnapshot?.netWorth;as nw){
+    <article class="chart-card">
+      <div class="chart-title">
+        <div><span class="eyebrow">Balance sheet</span>
+          <h3>Assets vs liabilities</h3>
+        </div><span class="chart-icon">◉</span>
+      </div>
+      <div class="balance-visual">
+        <div class="balance-ring" [style.background]="balanceGradient(nw.totalAssets, nw.totalLiabilities)">
+          <div><strong>{{nw.netWorth|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong><small>Net
+              worth</small></div>
+        </div>
+        <div class="balance-legend">
+          <div><i
+              class="legend-dot assets-dot"></i><span>Assets</span><strong>{{nw.totalAssets|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div><i
+              class="legend-dot liabilities-dot"></i><span>Liabilities</span><strong>{{nw.totalLiabilities|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+          </div>
+        </div>
+      </div>
+    </article>
+    }
+  </div>
+
+  <div class="metric-grid">
+    <article><small>Net
+        worth</small><strong>{{r.financialSnapshot?.netWorth?.netWorth|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+    </article>
+    <article><small>Monthly
+        surplus</small><strong>{{r.financialSnapshot?.cashFlow?.monthlySurplus|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
+    </article>
+    <article><small>Savings
+        rate</small><strong>{{r.financialSnapshot?.cashFlow?.savingsRatePercentage|number:'1.0-1'}}%</strong></article>
+    <article><small>Emergency fund</small><strong>{{r.financialSnapshot?.emergencyFundMonths|number:'1.1-1'}}
+        mo</strong></article>
+    <article><small>Financial runway</small><strong>{{r.financialSnapshot?.financialRunwayMonths|number:'1.1-1'}}
+        mo</strong></article>
+    <article><small>Cash flow</small><strong [class.text-positive]="r.financialSnapshot?.cashFlow?.cashFlowPositive"
+        [class.text-negative]="!r.financialSnapshot?.cashFlow?.cashFlowPositive">{{r.financialSnapshot?.cashFlow?.cashFlowPositive?'Positive':'Negative'}}</strong>
+    </article>
+  </div>
+
+  @if(mappingSummary();as m){
+  <div class="mapping-box"><strong>Customer data mapping summary</strong>
+    <p>Currency {{m.currency}} · {{m.includedIncomeSources}} income sources · {{m.includedExpenseItems}} expenses ·
+      {{m.includedAssets}} assets · {{m.includedLiabilities}} liabilities</p>
+    @if(m.warnings?.length){<ul>@for(w of m.warnings;track w){<li>{{w}}</li>}</ul>}
   </div>
   }
 </section>
-@if(dashboard()?.latestAnalysis;as latest){<section class="latest-banner">
-  <div><span class="eyebrow">LATEST SAVED ANALYSIS</span>
-    <h2>{{label(latest.analysisType)}}</h2>
-    <p>{{latest.asOfDate|date:'longDate'}} · {{label(latest.status)}}</p>
-  </div>
-  <div class="latest-score"><strong>{{latest.longevityScore??'—'}}</strong><span>Longevity score</span></div><span
-  class="status-pill" [class.positive]="healthClass(latest.healthBand||'')==='positive'"
-  [class.negative]="healthClass(latest.healthBand||'')==='negative'">{{label(latest.healthBand||'Not
-        rated')}}</span>
-</section>}
-@if(engineResult();as r){<section class="analysis-result">
-  <div class="result-heading">
-    <div><span class="eyebrow">ANALYSIS RESULT</span>
-      <h2>Your financial health snapshot</h2>
-      <p>Analysis generated {{r.analysis.createdAt|date:'medium'}}</p>
-    </div><span class="status-pill" [class.positive]="healthClass(r.analysis.healthBand||'')==='positive'"
-                [class.negative]="healthClass(r.analysis.healthBand||'')==='negative'">{{label(r.analysis.healthBand||'')}}</span>
-  </div>
-  @if(r.longevityScore;as s){<div class="score-layout">
-  <div class="score-circle" [style.--score]="s.score"><strong>{{s.score}}</strong><small>/ 100</small></div>
-  <div class="score-copy">
-    <h3>Financial longevity score</h3>
-    <p>{{s.explanation}}</p>
-    <div class="score-components"><span>Savings {{s.savingsComponent|number:'1.0-1'}}</span><span>Emergency fund
-                    {{s.emergencyFundComponent|number:'1.0-1'}}</span><span>Debt burden
-                    {{s.debtBurdenComponent|number:'1.0-1'}}</span><span>Net worth
-                    {{s.netWorthComponent|number:'1.0-1'}}</span>
-    </div>
-  </div>
-</div>}
-  <div class="metric-grid">
-    <article><small>Net
-      worth</small><strong>{{r.financialSnapshot?.netWorth?.netWorth|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
-    </article>
-    <article><small>Monthly
-      surplus</small><strong>{{r.financialSnapshot?.cashFlow?.monthlySurplus|currency:r.analysis.baseCurrency:'symbol':'1.0-0'}}</strong>
-    </article>
-    <article><small>Savings
-      rate</small><strong>{{r.financialSnapshot?.cashFlow?.savingsRatePercentage|number:'1.0-1'}}%</strong>
-    </article>
-    <article><small>Emergency fund</small><strong>{{r.financialSnapshot?.emergencyFundMonths|number:'1.1-1'}}
-      months</strong></article>
-    <article><small>Financial runway</small><strong>{{r.financialSnapshot?.financialRunwayMonths|number:'1.1-1'}}
-      months</strong></article>
-    <article><small>Cash
-      flow</small><strong>{{r.financialSnapshot?.cashFlow?.cashFlowPositive?'Positive':'Negative'}}</strong>
-    </article>
-  </div>
-  @if(mappingSummary();as m){<div class="mapping-box"><strong>Customer data mapping summary</strong>
-  <p>Currency {{m.currency}} · {{m.includedIncomeSources}} income sources · {{m.includedExpenseItems}} expenses ·
-    {{m.includedAssets}} assets · {{m.includedLiabilities}} liabilities</p>@if(m.warnings?.length){<ul>@for(w of
-    m.warnings;track w){<li>{{w}}</li>}</ul>}
-</div>}
-</section>}
-<section class="dashboard-grid">
+}
+
+<!-- ROW: indicators | history | saved projections -->
+<div class="flow">
   <article class="panel">
     <div class="panel-heading">
       <div>
         <h2>Financial indicators</h2>
         <p>Latest analysis values</p>
       </div>
-    </div>@if(selected();as a){<div class="indicator-list">
-    <div><span>Monthly
-                    income</span><strong>{{a.monthlyIncome|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
     </div>
-    <div><span>Monthly
-                    expenses</span><strong>{{a.monthlyExpenses|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+    @if(selected();as a){
+    <div class="indicator-list">
+      <div><span>Total assets</span><strong>{{a.totalAssets|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+        <div class="bar-track"><i class="bar-income" style="width:100%"></i></div>
+      </div>
+      <div><span>Total
+          liabilities</span><strong>{{a.totalLiabilities|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+        <div class="bar-track"><i class="bar-debt" [style.width.%]="barWidth(a.totalLiabilities, a.totalAssets)"></i>
+        </div>
+      </div>
+      <div><span>Net worth</span><strong>{{a.netWorth|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
+        <div class="bar-track"><i class="bar-net" [style.width.%]="barWidth(a.netWorth, a.totalAssets)"></i></div>
+      </div>
     </div>
-    <div><span>Monthly debt
-                    payments</span><strong>{{a.monthlyDebtPayments|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
-    </div>
-    <div><span>Total assets</span><strong>{{a.totalAssets|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
-    </div>
-    <div><span>Total
-                    liabilities</span><strong>{{a.totalLiabilities|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong>
-    </div>
-    <div><span>Net worth</span><strong>{{a.netWorth|currency:a.baseCurrency:'symbol':'1.0-0'}}</strong></div>
-  </div>}@else{<div class="empty-state">Run an analysis to view your financial indicators.</div>}
+    } @else {
+    <div class="empty-state"><span class="empty-icon">▤</span>Run an analysis to view your financial indicators.</div>
+    }
   </article>
+
   <article class="panel">
     <div class="panel-heading">
       <div>
         <h2>Analysis history</h2>
-        <p>Previously generated financial analyses</p>
-      </div><button class="refresh-btn" (click)="loadAnalyses()">Refresh</button>
-    </div>@if(loading()){<div class="empty-state">Loading analyses…</div>}@else if(!analyses().length){<div
-    class="empty-state">No analyses yet. Run your first financial analysis.</div>}@else{<div
-    class="history-list">
-    @for(a of analyses();track a.id){<button class="history-row" [class.selected]="selected()?.id===a.id"
-                                             (click)="selectAnalysis(a)"><span class="history-icon">↗</span><span
-    class="history-main"><strong>{{label(a.analysisType)}}</strong><small>{{a.createdAt|date:'medium'}}
-                        ·
-                        {{a.baseCurrency}}</small></span><span
-    class="history-score"><strong>{{a.longevityScore??'—'}}</strong><small>{{label(a.status)}}</small></span></button>}
-  </div>}
+        <p>Previously generated analyses</p>
+      </div>
+      <button class="refresh-btn" (click)="loadAnalyses()">↻ Refresh</button>
+    </div>
+    @if(loading()){
+    <div class="empty-state"><span class="spinner dark"></span>Loading analyses…</div>
+    } @else if(!analyses().length){
+    <div class="empty-state"><span class="empty-icon">◌</span>No analyses yet. Run your first financial analysis.</div>
+    } @else {
+    <div class="history-list">
+      @for(a of analyses();track a.id){
+      <button class="history-row" [class.selected]="selected()?.id===a.id" (click)="selectAnalysis(a)">
+        <span class="history-icon">↗</span>
+        <span class="history-main"><strong>{{label(a.analysisType)}}</strong><small>{{a.createdAt|date:'medium'}} ·
+            {{a.baseCurrency}}</small></span>
+        <span class="history-score"><strong>{{a.longevityScore??'—'}}</strong><small>{{label(a.status)}}</small></span>
+      </button>
+      }
+    </div>
+    }
   </article>
-</section>
-@if(selected();as a){<section class="retirement-panel">
+
+  @if(selected();as a){
+  <section class="panel retirement-panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">Long-term planning</span>
+        <h2>Retirement projection</h2>
+        <p>Model your future corpus and expense assumptions.</p>
+      </div>
+      <button class="primary-btn" (click)="openRetirement()">＋ Create projection</button>
+    </div>
+    <div class="selected-analysis-note">Selected analysis: <strong>{{a.id}}</strong> · {{label(a.analysisType)}}</div>
+    @if(projections().length){
+    <div class="projection-table">
+      <div class="projection-header"><span>Scenario</span><span>Period</span><span>Projected corpus</span><span>Net
+          worth</span></div>
+      @for(p of projections();track p.id){
+      <div class="projection-row">
+        <strong>{{label(p.scenarioType)}}</strong><span>{{label(p.periodType)}} {{p.periodNumber}}</span>
+        <span>{{p.projectedCorpus|currency:a.baseCurrency:'symbol':'1.0-0'}}</span>
+        <span>{{p.projectedNetWorth|currency:a.baseCurrency:'symbol':'1.0-0'}}</span>
+      </div>
+      }
+    </div>
+    } @else {
+    <div class="empty-state"><span class="empty-icon">◔</span>No projections yet. Generate a retirement projection to
+      model scenarios.</div>
+    }
+  </section>
+  }
+</div>
+
+<!-- RETIREMENT PREFILL -->
+<section class="retirement-prefill-panel card">
   <div class="panel-heading">
-    <div><span class="eyebrow">LONG-TERM PLANNING</span>
-      <h2>Retirement projection</h2>
-      <p>Model your future corpus and retirement expense assumptions.</p>
-    </div><button class="primary-btn" (click)="openRetirement()">＋ Create projection</button>
+    <div><span class="eyebrow">Connected financial data</span>
+      <h2>Retirement planning prefill</h2>
+      <p>Load saved customer, investment valuation and debt information before building a projection.</p>
+    </div>
+    <button class="primary-btn" type="button" [disabled]="prefillLoading()" (click)="loadRetirementPrefill()">
+      @if(prefillLoading()){<span class="spinner"></span>}
+      {{ prefillLoading() ? 'Loading…' : '↻ Load my financial data' }}
+    </button>
   </div>
-  <div class="selected-analysis-note">Selected analysis: <strong>{{a.id}}</strong> · {{label(a.analysisType)}}</div>
-  @if(projections().length){<div class="projection-table">
-  <div class="projection-header"><span>Scenario</span><span>Period</span><span>Projected
-                corpus</span><span>Projected
-                net worth</span></div>@for(p of projections();track p.id){<div class="projection-row">
-  <strong>{{label(p.scenarioType)}}</strong><span>{{label(p.periodType)}}
-                {{p.periodNumber}}</span><span>{{p.projectedCorpus|currency:a.baseCurrency:'symbol':'1.0-0'}}</span><span>{{p.projectedNetWorth|currency:a.baseCurrency:'symbol':'1.0-0'}}</span>
-</div>}
-</div>}@else{<p class="muted">No financial projections are available for this analysis yet. Generate a retirement
-  projection to model scenarios.</p>}
-</section>}
-@if(retirement();as rr){<section class="retirement-result">
-  <div class="result-heading">
-    <div><span class="eyebrow">RETIREMENT PROJECTION</span>
+
+  <div class="flow">
+    <form [formGroup]="prefillForm" class="prefill-controls" (ngSubmit)="loadRetirementPrefill()">
+      <label>Currency<input maxlength="3" formControlName="currency" /></label>
+      <label>Max valuation age (days)<input type="number" min="0" max="3650"
+          formControlName="maximumValuationAgeDays" /></label>
+      <label class="full">Planned retirement age <span class="muted">(optional)</span><input type="number" min="1"
+          max="120" formControlName="plannedRetirementAge" placeholder="Enter age to assess debt overlap" /></label>
+      <button class="outline-btn full" type="submit" [disabled]="prefillLoading() || prefillForm.invalid">Load
+        prefill</button>
+    </form>
+
+    @if(retirementPrefill();as prefill){
+    <div class="w2 prefill-side">
+      <div class="prefill-metrics">
+        <article><small>Retirement
+            corpus</small><strong>{{prefill.currentRetirementCorpus|currency:prefill.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Monthly
+            income</small><strong>{{prefill.currentMonthlyIncome|currency:prefill.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Monthly
+            expenses</small><strong>{{prefill.currentMonthlyExpenses|currency:prefill.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Current age</small><strong>{{prefill.currentAge ?? 'Not available'}}</strong></article>
+      </div>
+      <div class="prefill-actions">
+        <button class="primary-btn" type="button" (click)="applyRetirementPrefill()">Apply available values to
+          retirement form</button>
+        <span class="muted">Contribution, retirement age, return and inflation assumptions are not inferred.</span>
+      </div>
+    </div>
+    }
+  </div>
+
+  @if(retirementPrefill();as prefill){
+  @if(prefill.missingPlanningInputs?.length || prefill.warnings?.length){
+  <div class="flow notes-row">
+    @if(prefill.missingPlanningInputs?.length){
+    <div class="prefill-notes"><strong>Still needed for a complete plan</strong>
+      <ul>@for(item of prefill.missingPlanningInputs;track item){<li>{{item}}</li>}</ul>
+    </div>
+    }
+
+  </div>
+  }
+
+  <div class="flow">
+    @if(prefill.expenseSuggestions?.length){
+    <details class="collapsible" open>
+      <summary>
+        <h3>Expense suggestions from your records</h3>
+      </summary>
+      <div class="table-scroll">
+        <div class="prefill-table">
+          <div class="prefill-table-head"><span>Expense</span><span>Source
+              category</span><span>Suggested</span><span>Monthly</span></div>
+          @for(item of prefill.expenseSuggestions;track item.sourceExpenseId){
+          <div class="prefill-table-row">
+            <strong>{{item.sourceExpenseName}}</strong>
+            <span>{{label(item.sourceExpenseCategory)}} · {{label(item.sourceFrequency)}}</span>
+            <span>{{label(item.suggestedCategory)}}</span>
+            <span>{{item.currentMonthlyAmount|currency:prefill.currency:'symbol':'1.0-0'}}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </details>
+    }
+    @if(prefill.investmentValuations?.length){
+    <details class="collapsible" open>
+      <summary>
+        <h3>Investment valuation evidence</h3>
+      </summary>
+      <p class="muted">Evidence only — not automatically added to your retirement corpus.</p>
+      <div class="table-scroll">
+        <div class="prefill-table">
+          <div class="prefill-table-head">
+            <span>Investment</span><span>Principal</span><span>Recorded</span><span>Usable</span><span>Status</span>
+          </div>
+          @for(item of prefill.investmentValuations;track item.investmentId){
+          <div class="prefill-table-row">
+            <strong>{{item.productName}}</strong>
+            <span>{{item.netInvestedPrincipal|currency:item.currency:'symbol':'1.0-0'}}</span>
+            <span>{{item.recordedMarketValue==null?'—':(item.recordedMarketValue|currency:item.currency:'symbol':'1.0-0')}}</span>
+            <span>{{item.usableMarketValue==null?'—':(item.usableMarketValue|currency:item.currency:'symbol':'1.0-0')}}</span>
+            <span class="status-pill" [class.negative]="item.stale"
+              [class.positive]="item.valuationStatus==='AVAILABLE' && !item.stale">{{item.stale?'STALE':label(item.valuationStatus)}}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </details>
+    }
+  </div>
+  }
+
+  @if(debtAssessment();as debt){
+  <div class="debt-assessment-block">
+    <div class="panel-heading">
+      <div>
+        <h3>Debt at retirement assessment</h3>
+        <p class="muted">As of {{debt.asOfDate|date:'mediumDate'}} · {{debt.plannedRetirementAge==null?'Retirement age
+          not supplied':'Planned retirement age '+debt.plannedRetirementAge}}</p>
+      </div>
+      <button class="outline-btn" type="button" [disabled]="debtLoading()"
+        (click)="refreshDebtAssessment()">{{debtLoading()?'Refreshing…':'Refresh debt assessment'}}</button>
+    </div>
+    <div class="flow">
+      <div class="prefill-metrics debt-metrics">
+        <article><small>Outstanding
+            debt</small><strong>{{debt.summary.totalOutstandingDebt|currency:debt.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Monthly
+            EMI</small><strong>{{debt.summary.totalMonthlyEmi|currency:debt.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Debt at
+            retirement</small><strong>{{debt.summary.estimatedOutstandingAtRetirementForAssessedLiabilities|currency:debt.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Continuing into
+            retirement</small><strong>{{debt.summary.continuingIntoRetirementCount}}</strong></article>
+      </div>
+      @if(debt.liabilities?.length){
+      <div class="table-scroll w2">
+        <div class="prefill-table">
+          <div class="prefill-table-head">
+            <span>Liability</span><span>Outstanding</span><span>EMI</span><span>Payoff</span><span>At retirement</span>
+          </div>
+          @for(item of debt.liabilities;track item.liabilityId){
+          <div class="prefill-table-row">
+            <strong>{{item.name}}</strong>
+            <span>{{item.outstandingAmount|currency:item.currency:'symbol':'1.0-0'}}</span>
+            <span>{{item.monthlyEmi==null?'—':(item.monthlyEmi|currency:item.currency:'symbol':'1.0-0')}}</span>
+            <span>{{item.estimatedPayoffDate?(item.estimatedPayoffDate|date:'mediumDate'):'Not estimated'}}</span>
+            <span>{{label(item.assessmentStatus)}} ·
+              {{item.estimatedBalanceAtRetirement==null?'—':(item.estimatedBalanceAtRetirement|currency:item.currency:'symbol':'1.0-0')}}</span>
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+  </div>
+  }
+</section>
+
+<!-- RETIREMENT RESULT -->
+@if(retirement();as rr){
+<section class="retirement-result">
+  <div class="result-heading banner-heading">
+    <div><span class="eyebrow">Retirement projection</span>
       <h2>Retirement readiness</h2>
       <p>{{rr.retirementProjection.currentAge}} today · Retire at {{rr.retirementProjection.retirementAge}}</p>
-    </div><span class="status-pill" [class.positive]="rr.retirementProjection.projectedCorpusMeetsTarget"
-                [class.negative]="!rr.retirementProjection.projectedCorpusMeetsTarget">{{rr.retirementProjection.projectedCorpusMeetsTarget?'Target
-            met':'Target gap'}}</span>
+    </div>
+    <span class="status-pill big" [class.positive]="rr.retirementProjection.projectedCorpusMeetsTarget"
+      [class.negative]="!rr.retirementProjection.projectedCorpusMeetsTarget">{{rr.retirementProjection.projectedCorpusMeetsTarget?'Target
+      met':'Target gap'}}</span>
   </div>
-  @if(rr.retirementProjection.retirementIncomeStreams?.length){<section class="retirement-insight-panel result-detail-panel">
-  <div class="insight-heading"><div><span class="eyebrow">RETIREMENT INCOME</span><h3>Recurring income at retirement</h3></div></div>
-  <div class="prefill-table-wrap"><div class="prefill-table retirement-result-table">
-    <div class="prefill-table-head"><span>Income stream</span><span>Frequency</span><span>Active at retirement</span><span>Monthly equivalent</span></div>
-    @for(stream of rr.retirementProjection.retirementIncomeStreams;track stream.name){<div class="prefill-table-row"><strong>{{stream.name}}</strong><span>{{label(stream.frequency)}}</span><span>{{stream.activeAtRetirement?'Yes':'No'}}</span><span>{{stream.projectedMonthlyAmountAtRetirement|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span></div>}
-  </div></div>
-  <div class="funding-grid"><article><small>Monthly retirement income</small><strong>{{rr.retirementProjection.projectedMonthlyRetirementIncome|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article><article><small>Monthly income gap</small><strong>{{rr.retirementProjection.projectedMonthlyIncomeGap|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article><article><small>Monthly income surplus</small><strong>{{rr.retirementProjection.projectedMonthlyIncomeSurplus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article></div>
-</section>}
-  @if(rr.retirementProjection.retirementExpenseBreakdown?.length){<section class="retirement-insight-panel result-detail-panel">
-  <div class="insight-heading"><div><span class="eyebrow">EXPENSE ASSUMPTIONS</span><h3>Category-wise projected monthly expenses</h3></div></div>
-  <div class="prefill-table-wrap"><div class="prefill-table retirement-expense-result-table">
-    <div class="prefill-table-head"><span>Category</span><span>Expense</span><span>Current monthly</span><span>Inflation</span><span>At retirement</span></div>
-    @for(expense of rr.retirementProjection.retirementExpenseBreakdown;track expense.name){<div class="prefill-table-row"><strong>{{label(expense.category)}}</strong><span>{{expense.name}}</span><span>{{expense.currentMonthlyAmount|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span><span>{{expense.annualInflationPercentage|number:'1.0-1'}}%</span><span>{{expense.projectedMonthlyAmount|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span></div>}
-  </div></div>
-</section>}
+
   <div class="metric-grid">
     <article><small>Projected
-      corpus</small><strong>{{rr.retirementProjection.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        corpus</small><strong>{{rr.retirementProjection.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
     </article>
     <article><small>Required
-      corpus</small><strong>{{rr.retirementProjection.estimatedCorpusRequiredAtRetirement|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        corpus</small><strong>{{rr.retirementProjection.estimatedCorpusRequiredAtRetirement|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
     </article>
     <article><small>Future
-      contributions</small><strong>{{rr.retirementProjection.totalFutureContributions|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        contributions</small><strong>{{rr.retirementProjection.totalFutureContributions|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
     </article>
     <article><small>Retirement monthly
-      expenses</small><strong>{{rr.retirementProjection.projectedMonthlyRetirementExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        expenses</small><strong>{{rr.retirementProjection.projectedMonthlyRetirementExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
     </article>
   </div>
-  <h3>Scenario comparison</h3>
-  <div class="scenario-grid">@for(s of rr.scenarios;track s.scenarioType){<article>
-    <span>{{label(s.scenarioType)}}</span><strong>{{s.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong><small>Return
-    {{s.annualReturnPercentage}}% · Inflation {{s.annualInflationPercentage}}%</small>
-  </article>}</div>
-  <section class="retirement-insight-panel">
-    <div class="insight-heading"><div><span class="eyebrow">SCENARIO SENSITIVITY</span><h3>How different market assumptions affect your corpus</h3><p>These are deterministic estimates, not guaranteed returns.</p></div></div>
-    <div class="scenario-bars">@for(s of rr.scenarios;track s.scenarioType){<div class="scenario-bar-row">
-      <div class="scenario-bar-label"><strong>{{label(s.scenarioType)}}</strong><span>{{s.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span></div>
-      <div class="scenario-bar-track"><div class="scenario-bar-fill" [class.expected]="s.scenarioType==='EXPECTED'" [style.width.%]="scenarioBarWidth(s.projectedCorpus, rr.scenarios)"></div></div>
-      <small>Return {{s.annualReturnPercentage}}% · Inflation {{s.annualInflationPercentage}}%</small>
-    </div>}</div>
-  </section>
-  @if(rr.retirementProjection.corpusRequirement;as cr){<section class="retirement-insight-panel">
-  <div class="insight-heading"><div><span class="eyebrow">FUNDING CHECK</span><h3>Can your corpus fund retirement?</h3></div><span class="status-pill" [class.positive]="cr.projectedCorpusMeetsRequirement" [class.negative]="!cr.projectedCorpusMeetsRequirement">{{cr.projectedCorpusMeetsRequirement?'Funded':'Funding gap'}}</span></div>
-  <div class="funding-grid">
-    <article><small>Funding ratio</small><strong>{{cr.fundingRatioPercentage|number:'1.0-1'}}%</strong></article>
-    <article><small>Corpus surplus</small><strong>{{cr.corpusSurplus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Corpus shortfall</small><strong>{{cr.corpusShortfall|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Planning age</small><strong>{{cr.planningAge}}</strong></article>
+
+  <!-- growth chart + income vs expenses -->
+  <div class="flow">
+    @if(rr.retirementProjection.yearlyProjection?.length){
+    <section class="chart-card w2 retirement-growth-card">
+      <div class="chart-title">
+        <div><span class="eyebrow">Wealth forecast</span>
+          <h3>Your retirement corpus trajectory</h3>
+          <p>Projected corpus growth from today until retirement</p>
+        </div>
+        <span class="chart-chip">{{rr.retirementProjection.yearsProjected}} years</span>
+      </div>
+      <div class="line-chart-wrap">
+        <svg viewBox="0 0 760 250" preserveAspectRatio="none" role="img"
+          aria-label="Retirement corpus growth line chart">
+          <defs>
+            <linearGradient id="corpusFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#2f5bea" stop-opacity=".28" />
+              <stop offset="100%" stop-color="#2f5bea" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g class="chart-grid-lines">
+            <line x1="42" y1="25" x2="744" y2="25" />
+            <line x1="42" y1="85" x2="744" y2="85" />
+            <line x1="42" y1="145" x2="744" y2="145" />
+            <line x1="42" y1="205" x2="744" y2="205" />
+          </g>
+          <polygon class="area-anim" [attr.points]="corpusAreaPoints(rr.retirementProjection.yearlyProjection)"
+            fill="url(#corpusFill)" />
+          <polyline class="line-anim" pathLength="1"
+            [attr.points]="corpusLinePoints(rr.retirementProjection.yearlyProjection)" fill="none" stroke="#2f5bea"
+            stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle class="dot-anim" [attr.cx]="corpusLastX(rr.retirementProjection.yearlyProjection)"
+            [attr.cy]="corpusLastY(rr.retirementProjection.yearlyProjection)" r="6" fill="#fff" stroke="#2f5bea"
+            stroke-width="4" />
+          <g class="chart-axis-labels"><text x="42" y="238">Today</text><text x="390" y="238"
+              text-anchor="middle">Midpoint</text><text x="744" y="238" text-anchor="end">Retirement</text></g>
+        </svg>
+      </div>
+      <div class="growth-summary">
+        <div><small>Starting
+            corpus</small><strong>{{rr.retirementProjection.startingCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </div>
+        <div><small>Future
+            contributions</small><strong>{{rr.retirementProjection.totalFutureContributions|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </div>
+        <div><small>Projected
+            corpus</small><strong>{{rr.retirementProjection.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </div>
+      </div>
+    </section>
+    }
+    @if(rr.retirementProjection.projectedMonthlyRetirementIncome != null){
+    <article class="chart-card">
+      <div class="chart-title">
+        <div><span class="eyebrow">Retirement cash flow</span>
+          <h3>Income vs expenses</h3>
+          <p>Monthly amounts at retirement</p>
+        </div>
+      </div>
+      <div class="cashflow-bars">
+        <div class="cashflow-bar-row">
+          <div><span>Recurring
+              income</span><strong>{{rr.retirementProjection.projectedMonthlyRetirementIncome|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i class="bar-income"
+              [style.width.%]="barWidth(rr.retirementProjection.projectedMonthlyRetirementIncome, retirementMonthlyMax(rr))"></i>
+          </div>
+        </div>
+        <div class="cashflow-bar-row">
+          <div>
+            <span>Expenses</span><strong>{{rr.retirementProjection.projectedMonthlyRetirementExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i class="bar-expense"
+              [style.width.%]="barWidth(rr.retirementProjection.projectedMonthlyRetirementExpenses, retirementMonthlyMax(rr))"></i>
+          </div>
+        </div>
+      </div>
+      <div class="chart-footnote"><span>{{rr.retirementProjection.projectedMonthlyIncomeGap ? 'Monthly income gap' :
+          'Monthly income surplus'}}</span>
+        <strong>{{(rr.retirementProjection.projectedMonthlyIncomeGap ||
+          rr.retirementProjection.projectedMonthlyIncomeSurplus ||
+          0)|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+      </div>
+    </article>
+    }
   </div>
-  <div class="funding-track"><div [class.funded]="cr.projectedCorpusMeetsRequirement" [style.width.%]="scoreWidth(cr.fundingRatioPercentage)"></div></div>
-  <p class="muted">The funding ratio compares projected retirement corpus with the cash-flow-based corpus requirement.</p>
-</section>}
-  @if(rr.retirementProjection.retirementDecumulation;as dc){<section class="retirement-insight-panel">
-  <div class="insight-heading"><div><span class="eyebrow">RETIREMENT CASH FLOW</span><h3>Corpus sustainability</h3><p>Projected annual withdrawals after retirement.</p></div><span class="status-pill" [class.positive]="dc.sustainableThroughPlanningAge" [class.negative]="!dc.sustainableThroughPlanningAge">{{dc.sustainableThroughPlanningAge?'Sustainable':'Shortfall projected'}}</span></div>
-  <div class="funding-grid">
-    <article><small>Corpus at planning age</small><strong>{{dc.projectedCorpusAtPlanningAge|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Total withdrawals</small><strong>{{dc.totalFundedWithdrawals|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Total shortfall</small><strong>{{dc.totalUnfundedShortfall|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong></article>
-    <article><small>Corpus exhaustion</small><strong>{{formatAge(dc.corpusExhaustionAge)}}</strong></article>
+
+  <!-- expense mix | funding | sustainability -->
+  <div class="flow">
+    @if(rr.retirementProjection.retirementExpenseBreakdown?.length){
+    <article class="chart-card">
+      <div class="chart-title">
+        <div><span class="eyebrow">Spending mix</span>
+          <h3>Retirement expense mix</h3>
+          <p>Projected monthly costs by category</p>
+        </div>
+      </div>
+      <div class="expense-bars">
+        @for(expense of rr.retirementProjection.retirementExpenseBreakdown;track expense.name){
+        <div class="expense-bar-row">
+          <div><span>{{label(expense.category)}} ·
+              {{expense.name}}</span><strong>{{expense.projectedMonthlyAmount|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+          </div>
+          <div class="bar-track"><i [style.width.%]="barWidth(expense.projectedMonthlyAmount, maxRetirementExpense(rr))"
+              [style.background]="$index % 3 === 0 ? '#2f5bea' : ($index % 3 === 1 ? '#0fa89a' : '#f2a33a')"></i></div>
+        </div>
+        }
+      </div>
+    </article>
+    }
+    @if(rr.retirementProjection.corpusRequirement;as cr){
+    <section class="retirement-insight-panel">
+      <div class="insight-heading">
+        <div><span class="eyebrow">Funding check</span>
+          <h3>Can your corpus fund retirement?</h3>
+        </div>
+        <span class="status-pill" [class.positive]="cr.projectedCorpusMeetsRequirement"
+          [class.negative]="!cr.projectedCorpusMeetsRequirement">{{cr.projectedCorpusMeetsRequirement?'Funded':'Funding
+          gap'}}</span>
+      </div>
+      <div class="funding-grid">
+        <article><small>Funding ratio</small><strong>{{cr.fundingRatioPercentage|number:'1.0-1'}}%</strong></article>
+        <article><small>Planning age</small><strong>{{cr.planningAge}}</strong></article>
+        <article><small>Corpus
+            surplus</small><strong>{{cr.corpusSurplus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Corpus
+            shortfall</small><strong>{{cr.corpusShortfall|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+      </div>
+      <div class="funding-track">
+        <div [class.funded]="cr.projectedCorpusMeetsRequirement"
+          [style.width.%]="scoreWidth(cr.fundingRatioPercentage)"></div>
+      </div>
+      <p class="muted">Compares projected corpus with the cash-flow-based requirement.</p>
+    </section>
+    }
+    @if(rr.retirementProjection.retirementDecumulation;as dc){
+    <section class="retirement-insight-panel">
+      <div class="insight-heading">
+        <div><span class="eyebrow">Retirement cash flow</span>
+          <h3>Corpus sustainability</h3>
+        </div>
+        <span class="status-pill" [class.positive]="dc.sustainableThroughPlanningAge"
+          [class.negative]="!dc.sustainableThroughPlanningAge">{{dc.sustainableThroughPlanningAge?'Sustainable':'Shortfall
+          projected'}}</span>
+      </div>
+      <div class="funding-grid">
+        <article><small>Corpus at planning
+            age</small><strong>{{dc.projectedCorpusAtPlanningAge|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Exhaustion</small><strong>{{formatAge(dc.corpusExhaustionAge)}}</strong></article>
+        <article><small>Total
+            withdrawals</small><strong>{{dc.totalFundedWithdrawals|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Total
+            shortfall</small><strong>{{dc.totalUnfundedShortfall|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+      </div>
+      @if(dc.yearlyProjection?.length){
+      <div class="line-chart-wrap sustainability-chart">
+        <svg viewBox="0 0 760 220" preserveAspectRatio="none" role="img"
+          aria-label="Retirement corpus sustainability chart">
+          <defs>
+            <linearGradient id="sustainFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#0fa89a" stop-opacity=".26" />
+              <stop offset="100%" stop-color="#0fa89a" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g class="chart-grid-lines">
+            <line x1="42" y1="25" x2="744" y2="25" />
+            <line x1="42" y1="80" x2="744" y2="80" />
+            <line x1="42" y1="135" x2="744" y2="135" />
+            <line x1="42" y1="190" x2="744" y2="190" />
+          </g>
+          <polygon class="area-anim" [attr.points]="decumulationAreaPoints(dc.yearlyProjection)"
+            fill="url(#sustainFill)" />
+          <polyline class="line-anim" pathLength="1" [attr.points]="decumulationLinePoints(dc.yearlyProjection)"
+            fill="none" stroke="#0b8f84" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <g class="chart-axis-labels"><text x="42" y="213">Age {{dc.yearlyProjection[0].age}}</text><text x="744"
+              y="213" text-anchor="end">Age {{dc.yearlyProjection[dc.yearlyProjection.length - 1].age}}</text></g>
+        </svg>
+      </div>
+      <details class="data-details">
+        <summary>View year-by-year cash-flow breakdown</summary>
+        <div class="table-scroll">
+          <div class="projection-table retirement-cashflow-table">
+            <div class="projection-header">
+              <span>Age</span><span>Expenses</span><span>Income</span><span>Withdrawal</span><span>Closing corpus</span>
+            </div>
+            @for(p of dc.yearlyProjection;track p.year){
+            <div class="projection-row"><strong>{{p.age}}</strong>
+              <span>{{p.annualExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+              <span>{{p.annualRecurringIncome|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+              <span>{{p.fundedWithdrawal|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+              <span>{{p.closingCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+            </div>
+            }
+          </div>
+        </div>
+      </details>
+      }
+    </section>
+    }
   </div>
-  @if(dc.yearlyProjection?.length){<div class="projection-table retirement-cashflow-table"><div class="projection-header"><span>Age</span><span>Expenses</span><span>Income</span><span>Withdrawal</span><span>Closing corpus</span></div>
-  @for(p of dc.yearlyProjection;track p.year){<div class="projection-row"><strong>{{p.age}}</strong><span>{{p.annualExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span><span>{{p.annualRecurringIncome|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span><span>{{p.fundedWithdrawal|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span><span>{{p.closingCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span></div>}
-</div>}
-</section>}
-  @if(rr.retirementProjection.yearlyProjection?.length){<h3>Year-by-year projection</h3>
-  <div class="projection-table">
-    <div class="projection-header"><span>Year</span><span>Age</span><span>Projected corpus</span><span>Annual
-                expenses</span></div>@for(p of rr.retirementProjection.yearlyProjection;track p.year){<div
-    class="projection-row">
-    <strong>{{p.year}}</strong><span>{{p.age}}</span><span>{{p.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span><span>{{p.projectedAnnualExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
-  </div>}
-  </div>}
-</section>}
-@if(showSnapshot()){<div class="modal-backdrop" (click)="showSnapshot.set(false)">
-  <section class="modal-card" (click)="$event.stopPropagation()">
+
+  <!-- scenarios | income streams -->
+  <div class="flow">
+    <section class="retirement-insight-panel">
+      <div class="insight-heading">
+        <div><span class="eyebrow">Scenario sensitivity</span>
+          <h3>How market assumptions affect your corpus</h3>
+          <p>Deterministic estimates, not guaranteed returns.</p>
+        </div>
+      </div>
+      <div class="scenario-grid">
+        @for(s of rr.scenarios;track s.scenarioType){
+        <article [class.expected]="s.scenarioType==='EXPECTED'">
+          <span>{{label(s.scenarioType)}}</span>
+          <strong>{{s.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+          <small>Return {{s.annualReturnPercentage}}% · Inflation {{s.annualInflationPercentage}}%</small>
+        </article>
+        }
+      </div>
+      <div class="scenario-bars">
+        @for(s of rr.scenarios;track s.scenarioType){
+        <div class="scenario-bar-row">
+          <div class="scenario-bar-label">
+            <strong>{{label(s.scenarioType)}}</strong><span>{{s.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+          </div>
+          <div class="scenario-bar-track">
+            <div class="scenario-bar-fill" [class.expected]="s.scenarioType==='EXPECTED'"
+              [style.width.%]="scenarioBarWidth(s.projectedCorpus, rr.scenarios)"></div>
+          </div>
+        </div>
+        }
+      </div>
+    </section>
+
+    @if(rr.retirementProjection.retirementIncomeStreams?.length){
+    <section class="retirement-insight-panel result-detail-panel">
+      <div class="insight-heading">
+        <div><span class="eyebrow">Retirement income</span>
+          <h3>Recurring income at retirement</h3>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <div class="prefill-table retirement-result-table">
+          <div class="prefill-table-head"><span>Income
+              stream</span><span>Frequency</span><span>Active</span><span>Monthly</span></div>
+          @for(stream of rr.retirementProjection.retirementIncomeStreams;track stream.name){
+          <div class="prefill-table-row"><strong>{{stream.name}}</strong><span>{{label(stream.frequency)}}</span>
+            <span>{{stream.activeAtRetirement?'Yes':'No'}}</span>
+            <span>{{stream.projectedMonthlyAmountAtRetirement|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+          </div>
+          }
+        </div>
+      </div>
+      <div class="funding-grid three">
+        <article><small>Monthly
+            income</small><strong>{{rr.retirementProjection.projectedMonthlyRetirementIncome|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Income
+            gap</small><strong>{{rr.retirementProjection.projectedMonthlyIncomeGap|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+        <article><small>Income
+            surplus</small><strong>{{rr.retirementProjection.projectedMonthlyIncomeSurplus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</strong>
+        </article>
+      </div>
+    </section>
+    }
+  </div>
+
+  <!-- expense table | year-by-year -->
+  <div class="flow">
+    @if(rr.retirementProjection.retirementExpenseBreakdown?.length){
+    <section class="retirement-insight-panel result-detail-panel">
+      <div class="insight-heading">
+        <div><span class="eyebrow">Expense assumptions</span>
+          <h3>Category-wise projected monthly expenses</h3>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <div class="prefill-table retirement-expense-result-table">
+          <div class="prefill-table-head">
+            <span>Category</span><span>Expense</span><span>Current</span><span>Inflation</span><span>At
+              retirement</span>
+          </div>
+          @for(expense of rr.retirementProjection.retirementExpenseBreakdown;track expense.name){
+          <div class="prefill-table-row"><strong>{{label(expense.category)}}</strong><span>{{expense.name}}</span>
+            <span>{{expense.currentMonthlyAmount|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+            <span>{{expense.annualInflationPercentage|number:'1.0-1'}}%</span>
+            <span>{{expense.projectedMonthlyAmount|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </section>
+    }
+    @if(rr.retirementProjection.yearlyProjection?.length){
+    <details class="data-details">
+      <summary>View year-by-year projection data</summary>
+      <div class="table-scroll">
+        <div class="projection-table">
+          <div class="projection-header"><span>Year</span><span>Age</span><span>Projected corpus</span><span>Annual
+              expenses</span></div>
+          @for(p of rr.retirementProjection.yearlyProjection;track p.year){
+          <div class="projection-row"><strong>{{p.year}}</strong><span>{{p.age}}</span>
+            <span>{{p.projectedCorpus|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+            <span>{{p.projectedAnnualExpenses|currency:rr.retirementProjection.currency:'symbol':'1.0-0'}}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </details>
+    }
+  </div>
+</section>
+}
+
+<!-- MODAL: CUSTOM SNAPSHOT -->
+@if(showSnapshot()){
+<div class="modal-backdrop" (click)="showSnapshot.set(false)">
+  <section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
     <div class="modal-heading">
-      <div><span class="eyebrow">CUSTOM ANALYSIS</span>
+      <div><span class="eyebrow">Custom analysis</span>
         <h2>Financial snapshot</h2>
         <p>Enter a one-time snapshot to analyze. This does not update your saved customer records.</p>
-      </div><button class="icon-btn" (click)="showSnapshot.set(false)">✕</button>
+      </div>
+      <button class="icon-btn" aria-label="Close" (click)="showSnapshot.set(false)">✕</button>
     </div>
-    <form [formGroup]="snapshotForm" (ngSubmit)="analyzeSnapshot()" class="form-grid"><label>Monthly income<input
-      type="number" min="0" formControlName="monthlyIncome" /></label><label>Monthly expenses<input
-      type="number" min="0" formControlName="monthlyExpenses" /></label><label>Monthly debt payments<input
-      type="number" min="0" formControlName="monthlyDebtPayments" /></label><label>Total assets<input
-      type="number" min="0" formControlName="totalAssets" /></label><label>Total liabilities<input
-      type="number" min="0" formControlName="totalLiabilities" /></label><label>Liquid assets<input
-      type="number" min="0" formControlName="liquidAssets" /></label><label>Currency<input maxlength="3"
-                                                                                           formControlName="currency" /></label>
-      <div class="form-actions full"><button type="button" class="secondary-btn"
-                                             (click)="showSnapshot.set(false)">Cancel</button><button type="submit" class="primary-btn"
-                                                                                                      [disabled]="analyzing()">{{analyzing()?'Analyzing…':'Analyze snapshot'}}</button></div>
-    </form>
-  </section>
-</div>}
-@if(showRetirement()){<div class="modal-backdrop" (click)="showRetirement.set(false)">
-  <section class="modal-card" (click)="$event.stopPropagation()">
-    <div class="modal-heading">
-      <div><span class="eyebrow">RETIREMENT MODEL</span>
-        <h2>Build retirement projection</h2>
-        <p>Assumptions are sent to the Financial Engine for scenario modelling.</p>
-      </div><button class="icon-btn" (click)="showRetirement.set(false)">✕</button>
-    </div>
-    <form [formGroup]="retirementForm" (ngSubmit)="createRetirementProjection()" class="form-grid"><label>Current
-      investment corpus<input type="number" min="0"
-                              formControlName="currentInvestmentCorpus" /></label><label>Monthly
-      contribution<input type="number" min="0" formControlName="monthlyContribution" /></label><label>Expected
-      annual
-      return %<input type="number" min="0" max="100" step="0.1"
-                     formControlName="annualExpectedReturnPercentage" /></label><label>Annual inflation %<input
-      type="number" min="0" max="100" step="0.1"
-      formControlName="annualInflationPercentage" /></label><label>Annual contribution
-      growth %<input type="number" min="0" max="100" step="0.1"
-                     formControlName="annualContributionGrowthPercentage" /></label><label>Years to project<input
-      type="number" min="1" max="60" formControlName="yearsToProject" /></label><label>Current age<input
-      type="number" min="1" max="100" formControlName="currentAge" /></label><label>Retirement age<input
-      type="number" min="1" max="100" formControlName="retirementAge" /></label><label
-      class="full">Current monthly retirement expenses<input type="number" min="0"
-                                                             formControlName="currentMonthlyRetirementExpenses" /></label>
-      <section class="retirement-input-section full">
-        <div class="retirement-input-heading"><div><h3>Recurring retirement income</h3><p>Add pension, annuity, rental or other recurring income. Amount is entered at the selected frequency in today's currency.</p></div><button type="button" class="outline-btn" (click)="addRetirementIncomeStream()">＋ Add income</button></div>
-        @if(retirementIncomeStreams.length === 0){<p class="retirement-empty-note">No recurring income added. The projection will assume no additional retirement income.</p>}
-        @for(income of retirementIncomeStreams.controls; track $index; let i = $index){
-        <div class="retirement-line-card" [formGroup]="income">
-          <div class="retirement-line-title"><strong>Income stream {{i + 1}}</strong><button type="button" class="text-danger-btn" (click)="removeRetirementIncomeStream(i)">Remove</button></div>
-          <div class="retirement-line-grid">
-            <label>Income type<select formControlName="type">@for(type of incomeTypes; track type){<option [value]="type">{{label(type)}}</option>}</select></label>
-            <label>Name<input type="text" maxlength="100" formControlName="name" placeholder="e.g. Monthly pension" /></label>
-            <label>Amount<input type="number" min="0" step="0.01" formControlName="amount" /></label>
-            <label>Frequency<select formControlName="frequency">@for(freq of incomeFrequencies; track freq){<option [value]="freq">{{label(freq)}}</option>}</select></label>
-            <label>Annual growth %<input type="number" min="-100" max="100" step="0.1" formControlName="annualGrowthPercentage" /></label>
-            <label>Starts at age<input type="number" min="1" max="120" formControlName="startsAtAge" /></label>
-            <label>Ends at age (optional)<input type="number" min="1" max="120" formControlName="endsAtAge" placeholder="No end age" /></label>
-          </div>
-          @if(income.invalid && income.touched){<small class="field-error">Complete the income details with valid amounts and ages.</small>}
-        </div>
-        }
-      </section>
-      <section class="retirement-input-section full">
-        <div class="retirement-input-heading"><div><h3>Categorized monthly expenses</h3><p>Add separate monthly expense lines with their own inflation assumptions. If no lines are added, the legacy monthly expense and general inflation fields above are used.</p></div><button type="button" class="outline-btn" (click)="addRetirementExpenseCategory()">＋ Add expense</button></div>
-        @if(retirementExpenseCategories.length === 0){<p class="retirement-empty-note">No categorized expenses added. Your current monthly retirement expenses field will be used.</p>}
-        @for(expense of retirementExpenseCategories.controls; track $index; let i = $index){
-        <div class="retirement-line-card" [formGroup]="expense">
-          <div class="retirement-line-title"><strong>Expense {{i + 1}}</strong><button type="button" class="text-danger-btn" (click)="removeRetirementExpenseCategory(i)">Remove</button></div>
-          <div class="retirement-line-grid expense-line-grid">
-            <label>Category<select formControlName="category">@for(type of expenseTypes; track type){<option [value]="type">{{label(type)}}</option>}</select></label>
-            <label>Expense name<input type="text" maxlength="100" formControlName="name" placeholder="e.g. Household essentials" /></label>
-            <label>Current monthly amount<input type="number" min="0" step="0.01" formControlName="currentMonthlyAmount" /></label>
-            <label>Annual inflation %<input type="number" min="0" max="100" step="0.1" formControlName="annualInflationPercentage" /></label>
-          </div>
-          @if(expense.invalid && expense.touched){<small class="field-error">Complete the expense details with valid amounts and inflation.</small>}
-        </div>
-        }
-      </section>
-      <div class="form-actions full"><button type="button" class="secondary-btn"
-                                             (click)="showRetirement.set(false)">Cancel</button><button type="submit" class="primary-btn"
-                                                                                                        [disabled]="savingProjection()">{{savingProjection()?'Generating…':'Generate projection'}}</button>
+    <form [formGroup]="snapshotForm" (ngSubmit)="analyzeSnapshot()" class="form-grid">
+      <label>Monthly income<input type="number" min="0" formControlName="monthlyIncome" /></label>
+      <label>Monthly expenses<input type="number" min="0" formControlName="monthlyExpenses" /></label>
+      <label>Monthly debt payments<input type="number" min="0" formControlName="monthlyDebtPayments" /></label>
+      <label>Total assets<input type="number" min="0" formControlName="totalAssets" /></label>
+      <label>Total liabilities<input type="number" min="0" formControlName="totalLiabilities" /></label>
+      <label>Liquid assets<input type="number" min="0" formControlName="liquidAssets" /></label>
+      <label>Currency<input maxlength="3" formControlName="currency" /></label>
+      <div class="form-actions full">
+        <button type="button" class="secondary-btn" (click)="showSnapshot.set(false)">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="analyzing()">{{analyzing()?'Analyzing…':'Analyze
+          snapshot'}}</button>
       </div>
     </form>
   </section>
-</div>}
+</div>
+}
+
+<!-- MODAL: RETIREMENT PROJECTION -->
+@if(showRetirement()){
+<div class="modal-backdrop" (click)="showRetirement.set(false)">
+  <section class="modal-card wide" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div><span class="eyebrow">Retirement model</span>
+        <h2>Build retirement projection</h2>
+        <p>Assumptions are sent to the Financial Engine for scenario modelling.</p>
+      </div>
+      <button class="icon-btn" aria-label="Close" (click)="showRetirement.set(false)">✕</button>
+    </div>
+    <form [formGroup]="retirementForm" (ngSubmit)="createRetirementProjection()" class="form-grid">
+      <label>Current investment corpus<input type="number" min="0" formControlName="currentInvestmentCorpus" /></label>
+      <label>Monthly contribution<input type="number" min="0" formControlName="monthlyContribution" /></label>
+      <label>Expected annual return %<input type="number" min="0" max="100" step="0.1"
+          formControlName="annualExpectedReturnPercentage" /></label>
+      <label>Annual inflation %<input type="number" min="0" max="100" step="0.1"
+          formControlName="annualInflationPercentage" /></label>
+      <label>Annual contribution growth %<input type="number" min="0" max="100" step="0.1"
+          formControlName="annualContributionGrowthPercentage" /></label>
+      <label>Years to project<input type="number" min="1" max="60" formControlName="yearsToProject" /></label>
+      <label>Current age<input type="number" min="1" max="100" formControlName="currentAge" /></label>
+      <label>Retirement age<input type="number" min="1" max="100" formControlName="retirementAge" /></label>
+      <label>Planning age<input type="number" min="1" max="120" formControlName="retirementPlanningAge" /></label>
+      <label class="span3">Current monthly retirement expenses<input type="number" min="0"
+          formControlName="currentMonthlyRetirementExpenses" /></label>
+
+      <section class="retirement-input-section full">
+        <div class="retirement-input-heading">
+          <div>
+            <h3>Recurring retirement income</h3>
+            <p>Add pension, annuity, rental or other recurring income. Amount is entered at the selected frequency in
+              today's currency.</p>
+          </div>
+          <button type="button" class="outline-btn" (click)="addRetirementIncomeStream()">＋ Add income</button>
+        </div>
+        @if(retirementIncomeStreams.length === 0){<p class="retirement-empty-note">No recurring income added. The
+          projection will assume no additional retirement income.</p>}
+        @for(income of retirementIncomeStreams.controls; track $index; let i = $index){
+        <div class="retirement-line-card" [formGroup]="income">
+          <div class="retirement-line-title"><strong>Income stream {{i + 1}}</strong><button type="button"
+              class="text-danger-btn" (click)="removeRetirementIncomeStream(i)">Remove</button></div>
+          <div class="retirement-line-grid">
+            <label>Income type<select formControlName="type">@for(type of incomeTypes; track type){<option
+                  [value]="type">{{label(type)}}</option>}</select></label>
+            <label>Name<input type="text" maxlength="100" formControlName="name"
+                placeholder="e.g. Monthly pension" /></label>
+            <label>Amount<input type="number" min="0" step="0.01" formControlName="amount" /></label>
+            <label>Frequency<select formControlName="frequency">@for(freq of incomeFrequencies; track freq){<option
+                  [value]="freq">{{label(freq)}}</option>}</select></label>
+            <label>Annual growth %<input type="number" min="-100" max="100" step="0.1"
+                formControlName="annualGrowthPercentage" /></label>
+            <label>Starts at age<input type="number" min="1" max="120" formControlName="startsAtAge" /></label>
+            <label>Ends at age (optional)<input type="number" min="1" max="120" formControlName="endsAtAge"
+                placeholder="No end age" /></label>
+          </div>
+          @if(income.invalid && income.touched){<small class="field-error">Complete the income details with valid
+            amounts and ages.</small>}
+        </div>
+        }
+      </section>
+
+      <section class="retirement-input-section full">
+        <div class="retirement-input-heading">
+          <div>
+            <h3>Categorized monthly expenses</h3>
+            <p>Add separate monthly expense lines with their own inflation assumptions. If none are added, the monthly
+              expense and general inflation fields above are used.</p>
+          </div>
+          <button type="button" class="outline-btn" (click)="addRetirementExpenseCategory()">＋ Add expense</button>
+        </div>
+        @if(retirementExpenseCategories.length === 0){<p class="retirement-empty-note">No categorized expenses added.
+          Your current monthly retirement expenses field will be used.</p>}
+        @for(expense of retirementExpenseCategories.controls; track $index; let i = $index){
+        <div class="retirement-line-card" [formGroup]="expense">
+          <div class="retirement-line-title"><strong>Expense {{i + 1}}</strong><button type="button"
+              class="text-danger-btn" (click)="removeRetirementExpenseCategory(i)">Remove</button></div>
+          <div class="retirement-line-grid expense-line-grid">
+            <label>Category<select formControlName="category">@for(type of expenseTypes; track type){<option
+                  [value]="type">{{label(type)}}</option>}</select></label>
+            <label>Expense name<input type="text" maxlength="100" formControlName="name"
+                placeholder="e.g. Household essentials" /></label>
+            <label>Current monthly amount<input type="number" min="0" step="0.01"
+                formControlName="currentMonthlyAmount" /></label>
+            <label>Annual inflation %<input type="number" min="0" max="100" step="0.1"
+                formControlName="annualInflationPercentage" /></label>
+          </div>
+          @if(expense.invalid && expense.touched){<small class="field-error">Complete the expense details with valid
+            amounts and inflation.</small>}
+        </div>
+        }
+      </section>
+
+      <div class="form-actions full">
+        <button type="button" class="secondary-btn" (click)="showRetirement.set(false)">Cancel</button>
+        <button type="submit" class="primary-btn"
+          [disabled]="savingProjection()">{{savingProjection()?'Generating…':'Generate projection'}}</button>
+      </div>
+    </form>
+  </section>
+</div>
+}

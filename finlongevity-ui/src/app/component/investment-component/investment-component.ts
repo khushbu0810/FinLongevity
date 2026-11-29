@@ -203,20 +203,93 @@ export class InvestmentComponent {
   }
   closeCreateForm(): void { this.showForm.set(false); }
 
+
   createInvestment(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || this.saving()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     const v = this.form.getRawValue();
+
     const request: InvestmentRequest = {
-      providerProductId: v.providerProductId.trim(), productNameSnapshot: v.productNameSnapshot.trim(),
-      productType: v.productType as ProductType, investedAmount: Number(v.investedAmount), currency: v.currency.toUpperCase(),
-      ...(v.units !== null ? { units: Number(v.units) } : {}), ...(v.goalId.trim() ? { goalId: v.goalId.trim() } : {})
+      providerProductId: v.providerProductId.trim(),
+      productNameSnapshot: v.productNameSnapshot.trim(),
+      productType: v.productType as ProductType,
+      investedAmount: Number(v.investedAmount),
+      currency: v.currency.toUpperCase(),
+      ...(v.units !== null ? { units: Number(v.units) } : {}),
+      ...(v.goalId.trim() ? { goalId: v.goalId.trim() } : {})
     };
-    this.saving.set(true); this.error.set('');
+
+    this.saving.set(true);
+    this.error.set('');
+    this.message.set('');
+
     this.api.createInvestment<Investment>(request).subscribe({
-      next: created => { this.saving.set(false); this.showForm.set(false); this.message.set(`Investment created${created?.id ? ` · ${created.id}` : ''}. Open its details to create and process the linked payment.`); this.loadInvestments(); if (created?.id) this.viewDetails(created); },
-      error: err => { this.saving.set(false); this.error.set(err?.error?.message || 'Unable to create the investment. Verify the product UUID and request details.'); }
+      next: created => {
+        this.saving.set(false);
+        this.showForm.set(false);
+        this.loadInvestments();
+
+        if (!created?.id) {
+          this.error.set('Investment was created, but its ID was not returned. Please refresh.');
+          return;
+        }
+
+        this.selectedInvestment.set(created);
+        this.linkedPayment.set(null);
+
+        this.message.set(
+          `Investment created successfully. Creating payment for ${created.investedAmount} ${created.currency}...`
+        );
+
+        this.createLinkedPurchasePayment(created);
+        this.viewDetails(created);
+      },
+      error: err => {
+        this.saving.set(false);
+        this.error.set(
+          err?.error?.message ||
+          'Unable to create the investment. Verify the product UUID and request details.'
+        );
+      }
     });
   }
+
+  private createLinkedPurchasePayment(investment: Investment): void {
+    if (this.paymentBusy()) return;
+
+    this.paymentBusy.set(true);
+
+    this.paymentApi.createPayment<LinkedPayment>({
+      businessReference: investment.id,
+      businessType: 'INVESTMENT_PURCHASE',
+      amount: Number(investment.investedAmount),
+      currency: investment.currency.toUpperCase(),
+      paymentMethod: 'MOCK'
+    }).subscribe({
+      next: payment => {
+        this.linkedPayment.set(payment);
+        this.paymentBusy.set(false);
+
+        this.message.set(
+          `Investment created and linked payment ${payment.paymentReference || payment.id} is ready for processing.`
+        );
+
+        this.loadInvestments();
+      },
+      error: err => {
+        this.paymentBusy.set(false);
+        this.error.set(
+          `Investment was created, but payment creation failed: ${err?.error?.message || 'Payment Service unavailable.'
+          } Open the investment details and retry payment creation.`
+        );
+        this.viewDetails(investment);
+      }
+    });
+  }
+
 
   viewDetails(investment: Investment): void {
     this.selectedInvestment.set(investment); this.transactions.set([]); this.linkedPayment.set(null); this.detailLoading.set(true); this.error.set('');
@@ -238,25 +311,31 @@ export class InvestmentComponent {
     });
   }
 
+
   createInvestmentPayment(): void {
     const investment = this.selectedInvestment();
+
     if (!investment || this.paymentBusy()) return;
+
     if (!['DRAFT', 'PENDING_PAYMENT'].includes(investment.status)) {
-      this.error.set('A purchase payment can only be initiated for a draft or payment-pending investment.'); return;
+      this.error.set(
+        'A purchase payment can only be initiated for a draft or payment-pending investment.'
+      );
+      return;
     }
+
     const existing = this.linkedPayment();
+
     if (existing && !['FAILED', 'CANCELLED'].includes(existing.status)) {
-      this.error.set('A non-failed payment already exists for this investment. Open that payment below instead of creating a duplicate.'); return;
+      this.error.set(
+        'A non-failed payment already exists for this investment.'
+      );
+      return;
     }
-    this.paymentBusy.set(true); this.error.set(''); this.message.set('');
-    this.paymentApi.createPayment<LinkedPayment>({
-      businessReference: investment.id, businessType: 'INVESTMENT_PURCHASE',
-      amount: Number(investment.investedAmount), currency: investment.currency, paymentMethod: 'MOCK'
-    }).subscribe({
-      next: payment => { this.linkedPayment.set(payment); this.paymentBusy.set(false); this.message.set('Linked mock payment created. Choose a simulation outcome below.'); },
-      error: err => { this.paymentBusy.set(false); this.error.set(err?.error?.message || 'Could not create the investment payment.'); }
-    });
+
+    this.createLinkedPurchasePayment(investment);
   }
+
 
   processInvestmentPayment(outcome: 'SUCCESS' | 'FAILED'): void {
     const payment = this.linkedPayment(); const investment = this.selectedInvestment();
