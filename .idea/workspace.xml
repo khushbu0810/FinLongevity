@@ -6,16 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="changes frontend backend sync">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/service/FinancialAnalysisQueryService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/service/FinancialAnalysisQueryService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/service/FinancialDashboardService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/service/FinancialDashboardService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/KafkaConsumerConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/KafkaConsumerConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.css" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/financial-engine-component/financial-engine-component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/payments-component/payments-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/payments-component/payments-component.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -70,52 +62,52 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.ApiGatewayApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ConfigServerApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.CustomerServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.EurekaDiscoveryServerApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FinancialEngineServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GoalServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.IdentityServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.InsuranceServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.InvestmentServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.PaymentServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ProviderProductServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.api-gateway [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.api-gateway [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.backend [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [clean,install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [site].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/projects/FinLongevity/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/dto/debt&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.ApiGatewayApplication.executor": "Run",
+    "Application.ConfigServerApplication.executor": "Run",
+    "Application.CustomerServiceApplication.executor": "Run",
+    "Application.EurekaDiscoveryServerApplication.executor": "Run",
+    "Application.FinancialEngineServiceApplication.executor": "Run",
+    "Application.GoalServiceApplication.executor": "Run",
+    "Application.IdentityServiceApplication.executor": "Run",
+    "Application.InsuranceServiceApplication.executor": "Run",
+    "Application.InvestmentServiceApplication.executor": "Run",
+    "Application.PaymentServiceApplication.executor": "Run",
+    "Application.ProviderProductServiceApplication.executor": "Run",
+    "Docker.backend: Compose Deployment.executor": "Run",
+    "Maven.api-gateway [clean].executor": "Run",
+    "Maven.api-gateway [install].executor": "Run",
+    "Maven.backend [clean].executor": "Run",
+    "Maven.finlongevity-backend [clean,install].executor": "Run",
+    "Maven.finlongevity-backend [clean].executor": "Run",
+    "Maven.finlongevity-backend [install].executor": "Run",
+    "Maven.finlongevity-backend [site].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "develop",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/projects/FinLongevity/backend",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\projects\FinLongevity\backend" />
       <recent name="C:\projects\FinLongevity\backend\financial-engine-service\src\main\java\com\example\financial_engine_service\dto\debt" />
       <recent name="C:\projects\FinLongevity\backend\financial-engine-service\src\main\java\com\example\financial_engine_service\service" />
       <recent name="C:\projects\FinLongevity\backend\financial-engine-service\src\main\java\com\example\financial_engine_service\dto\investment" />
       <recent name="C:\projects\FinLongevity\backend\financial-engine-service\src\main\java\com\example\financial_engine_service" />
-      <recent name="C:\projects\FinLongevity\backend" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\projects\FinLongevity\backend" />
