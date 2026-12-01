@@ -588,3 +588,75 @@ flowchart TD
     DEBT --> DEBTCALC["Debt retirement assessment"]
     DEBTCALC --> DEBTRESULT["Debt assessment result"]
 ```
+
+
+
+## WEBSOCKETS
+
+Angular
+|
+| HTTP WebSocket handshake + Bearer JWT
+v
+API Gateway
+|
+| Validates JWT
+| Injects X-Authenticated-User-* headers
+v
+Customer Service
+|
+| GatewayAuthenticationFilter
+| Creates GatewayUserPrincipal
+v
+WebSocket session
+|
+| Inherits authenticated Principal
+v
+STOMP messaging
+
+
+### Flow: 
+
+Angular application
+
+Sends JWT in STOMP CONNECT headers
+
+
+API Gateway
+
+Allows only the WebSocket handshake path through without HTTP JWT validation
+
+
+Customer Service
+
+Validates JWT in a STOMP ChannelInterceptor
+
+
+Authenticated WebSocket Principal
+
+Sets the user identity and authorizes subsequent messages
+
+
+## plan
+WebSocket implementation plan
+1. Gateway: WebSocket ticket issuance and validation.
+2. Gateway: secure WebSocket handshake routing.
+3. Customer Service: HandshakeInterceptor and authenticated Principal.
+4. Customer Service: STOMP message authorization.
+5. Conversation and message persistence.
+6. Real-time chat delivery.
+7. Angular integration.
+
+
+## Gateway ticket validation:
+
+sequenceDiagram
+participant A as Angular
+participant G as API Gateway
+participant C as Customer Service
+A->>G: Request ticket with JWT
+G->>C: Forward authenticated request
+C-->>A: Return one-time ticket
+A->>G: WebSocket handshake with ticket
+G->>G: Validate and consume ticket
+G->>C: Forward trusted user identity
+C-->>A: WebSocket connection established
