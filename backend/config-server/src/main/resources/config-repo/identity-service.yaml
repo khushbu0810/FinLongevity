@@ -1,5 +1,6 @@
 server:
   port: 8080
+  forward-headers-strategy: framework
 
 spring:
   datasource:
@@ -32,13 +33,13 @@ spring:
       client:
         registration:
           google:
-            client-id: 811608941284-74mfl51cf3sfgh1ss6a5opiko70799nf.apps.googleusercontent.com
-            client-secret: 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
+            client-id: 411507481983-fvtjjko30ki6tanugd1tqjm1d25jh43g.apps.googleusercontent.com
+            client-secret: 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
             scope:
               - openid
               - profile
               - email
-            redirect-uri: "http://localhost:8082/api/identity/login/oauth2/code/google"
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
 
 app:
   frontend:

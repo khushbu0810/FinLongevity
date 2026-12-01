@@ -1,6 +1,8 @@
 spring:
   application:
     name: identity-service
+  server:
+    forward-headers-strategy: framework
   config:
     import: optional:configserver:http://localhost:8012
 #    this import will load DB credentials from configServer yaml
@@ -17,3 +19,10 @@ springdoc:
 eureka:
   instance:
     prefer-ip-address: true
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.web: TRACE
+    com.example.identity_service.config: DEBUG
+    com.example.identity_service.controller: DEBUG
