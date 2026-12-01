@@ -31,6 +31,21 @@ export class AuthService {
         );
     }
 
+
+    exchangeGoogleCode(code: string): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(
+            `${this.baseUrl}/auth/oauth/exchange`,
+            { code }
+        ).pipe(
+            tap(response => {
+                sessionStorage.setItem(TOKEN_KEY, response.accessToken);
+                sessionStorage.setItem(USER_KEY, JSON.stringify(response.user));
+                this.currentUserState.set(response.user);
+            })
+        );
+    }
+
+
     loadCurrentUser(): Observable<UserResponse> {
         return this.http.get<UserResponse>(`${this.baseUrl}/users/me`).pipe(
             tap(user => {

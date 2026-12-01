@@ -105,7 +105,12 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
         return REGISTER_PATH.equals(path)
                 || LOGIN_PATH.equals(path)
                 || IDENTITY_HEALTH_PATH.equals(path)
-                || "/actuator/health".equals(path);
+                || "/actuator/health".equals(path)
+
+                // Google OAuth 2.0 endpoints
+                || "/api/identity/oauth2/authorization/google".equals(path)
+                || "/api/identity/login/oauth2/code/google".equals(path)
+                || "/api/identity/auth/oauth/exchange".equals(path);
     }
 
     private Mono<Void> unauthorized(ServerWebExchange exchange) {

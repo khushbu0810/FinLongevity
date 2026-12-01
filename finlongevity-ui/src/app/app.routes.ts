@@ -22,9 +22,14 @@ import { LandingPage } from "./component/landing-page/landing-page";
 import { FinancialEngineComponent } from "./component/financial-engine-component/financial-engine-component";
 import { InsuranceComponent } from "./component/insurance-component/insurance-component";
 import { GoalComponent } from "./component/goal-component/goal-component";
+import { OAuthCallback } from "./auth/google/oauth-callback/oauth-callback";
 
 
 export const routes: Routes = [
+    {
+        path: 'oauth/callback',
+        component: OAuthCallback
+    },
     // PUBLIC LANDING PAGE
     {
         path: '',

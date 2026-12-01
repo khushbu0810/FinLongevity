@@ -1,9 +1,6 @@
 package com.example.identity_service.controller;
 
-import com.example.identity_service.dto.AuthResponse;
-import com.example.identity_service.dto.LoginRequest;
-import com.example.identity_service.dto.RegisterRequest;
-import com.example.identity_service.dto.UserResponse;
+import com.example.identity_service.dto.*;
 import com.example.identity_service.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,5 +25,10 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/oauth/exchange")
+    public AuthResponse exchangeGoogleLoginCode(@Valid @RequestBody OAuthExchangeRequest request) {
+        return authService.exchangeGoogleLoginCode(request.code());
     }
 }

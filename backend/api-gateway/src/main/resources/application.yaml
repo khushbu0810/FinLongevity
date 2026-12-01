@@ -34,6 +34,47 @@ spring:
                     redis-rate-limiter.requestedTokens: 20
             #   ----------- RATE LIMITING ENDS ----------------
 
+            # GOOGLE OAUTH 2.0 RATE LIMITING
+            - id: google-oauth-start
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/identity/oauth2/authorization/google
+              filters:
+                - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: google-oauth-callback
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/identity/login/oauth2/code/google
+              filters:
+                - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: google-oauth-exchange
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/identity/auth/oauth/exchange
+              filters:
+                - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+            # ----------------- GOOGLE OAUTH RATE LIMITING ENDS ---------------
+
             - id: identity-service
               uri: lb://identity-service
               predicates:
