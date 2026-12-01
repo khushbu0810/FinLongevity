@@ -9,6 +9,9 @@ import com.example.provider_product_service.model.provider.Provider;
 import com.example.provider_product_service.model.provider.ProviderStatus;
 import com.example.provider_product_service.repository.ProductRepository;
 import com.example.provider_product_service.repository.ProviderRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,10 @@ public class ProductService {
         this.providerRepository = providerRepository;
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "products-by-provider", allEntries = true),
+            @CacheEvict(cacheNames = "product-catalogue", allEntries = true)
+    })
     public ProductResponse createProduct(UUID providerId, ProductRequest request) {
         Provider provider = findProvider(providerId);
         if (provider.getStatus() != ProviderStatus.ACTIVE) {
@@ -60,6 +67,11 @@ public class ProductService {
         return toResponse(productRepository.save(product));
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "product-by-id", key = "#productId"),
+            @CacheEvict(cacheNames = "products-by-provider", allEntries = true),
+            @CacheEvict(cacheNames = "product-catalogue", allEntries = true)
+    })
     public ProductResponse updateProduct(UUID productId, ProductRequest request) {
         Product product = findProduct(productId);
         validateInvestmentRange(request.minimumInvestment(), request.maximumInvestment());
@@ -83,6 +95,11 @@ public class ProductService {
         return toResponse(productRepository.save(product));
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "product-by-id", key = "#productId"),
+            @CacheEvict(cacheNames = "products-by-provider", allEntries = true),
+            @CacheEvict(cacheNames = "product-catalogue", allEntries = true)
+    })
     public ProductResponse updateProductStatus(UUID productId, ProductStatus status) {
         Product product = findProduct(productId);
         if (status == ProductStatus.ACTIVE
@@ -95,11 +112,13 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "product-by-id", key = "#productId")
     public ProductResponse getProduct(UUID productId) {
         return toResponse(findProduct(productId));
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "products-by-provider", key = "#providerId")
     public List<ProductResponse> getProviderProducts(UUID providerId) {
         findProvider(providerId);
         return productRepository.findAllByProviderIdOrderByCreatedAtDesc(providerId)
@@ -107,6 +126,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "product-catalogue", key = "#type == null ? 'ALL' : #type.name()")
     public List<ProductResponse> getCatalogue(ProductType type) {
         List<Product> products = type == null
                 ? productRepository.findAllByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE)

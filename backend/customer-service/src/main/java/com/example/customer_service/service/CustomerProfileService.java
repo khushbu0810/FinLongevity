@@ -5,6 +5,8 @@ import com.example.customer_service.repository.CustomerProfileRepository;
 import com.example.customer_service.dto.profile.CustomerProfileRequest;
 import com.example.customer_service.dto.profile.CustomerProfileResponse;
 import com.example.customer_service.model.CustomerProfile;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class CustomerProfileService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "customer-profile", key = "@customerCacheKey.currentUserId()")
     public CustomerProfileResponse createMyProfile(CustomerProfileRequest request) {
         GatewayUserPrincipal user = currentUser();
         if (repository.existsByIdentityUserId(user.userId()))
@@ -38,6 +41,7 @@ public class CustomerProfileService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "customer-profile", key = "@customerCacheKey.currentUserId()")
     public CustomerProfileResponse getMyProfile() {
 
         String userId = currentUser().userId();
@@ -58,6 +62,7 @@ public class CustomerProfileService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "customer-profile", key = "@customerCacheKey.currentUserId()")
     public CustomerProfileResponse updateMyProfile(CustomerProfileRequest request) {
         GatewayUserPrincipal user = currentUser();
         CustomerProfile profile = findProfile(user.userId());

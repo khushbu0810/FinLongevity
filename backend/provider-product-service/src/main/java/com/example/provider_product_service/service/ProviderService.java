@@ -5,6 +5,9 @@ import com.example.provider_product_service.dto.provider.ProviderResponse;
 import com.example.provider_product_service.model.provider.Provider;
 import com.example.provider_product_service.model.provider.ProviderStatus;
 import com.example.provider_product_service.repository.ProviderRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,7 @@ public class ProviderService {
         this.providerRepository = providerRepository;
     }
 
+    @CacheEvict(cacheNames = "providers", allEntries = true)
     public ProviderResponse createProvider(ProviderRequest request) {
         String code = request.providerCode().trim().toUpperCase();
         String registrationNumber = request.registrationNumber().trim();
@@ -49,11 +53,13 @@ public class ProviderService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "provider-by-id", key = "#providerId")
     public ProviderResponse getProvider(UUID providerId) {
         return toResponse(findProvider(providerId));
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "providers", key = "#status == null ? 'ALL' : #status.name()")
     public List<ProviderResponse> getProviders(ProviderStatus status) {
         List<Provider> providers = status == null
                 ? providerRepository.findAll()
@@ -61,6 +67,11 @@ public class ProviderService {
         return providers.stream().map(this::toResponse).toList();
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "provider-by-id", key = "#providerId"),
+            @CacheEvict(cacheNames = "providers", allEntries = true),
+            @CacheEvict(cacheNames = "product-catalogue", allEntries = true)
+    })
     public ProviderResponse updateProviderStatus(UUID providerId, ProviderStatus status) {
         Provider provider = findProvider(providerId);
         provider.setStatus(status);

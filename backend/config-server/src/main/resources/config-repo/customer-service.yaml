@@ -2,6 +2,14 @@ server:
   port: 8081
 
 spring:
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
   datasource:
     url: jdbc:mysql://localhost:3306/financial_customer_db
     username: ${DB_USERNAME:root}
