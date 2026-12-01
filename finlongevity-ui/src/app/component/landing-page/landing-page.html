@@ -1,23 +1,26 @@
 <!-- NAVBAR -->
-<header class="landing-navbar">
+<header class="site-header">
     <a routerLink="/" class="brand">
-        <img src="x.png" alt="FinLongevity Logo" class="brand-icon" />
-        <span class="brand-name">
-            finlongevity
-            <small>YOUR FINANCIAL COMPASS</small>
+        <span class="brand-symbol">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+        </span>
+        <span class="brand-copy">
+            <strong>60Ahead</strong>
+            <small>BY FINLONGEVITY</small>
         </span>
     </a>
 
-    <nav class="desktop-nav">
-        <button (click)="scrollTo('features')">Features</button>
+    <nav class="main-nav">
+        <button (click)="scrollTo('features')">Platform</button>
+        <button (click)="scrollTo('planning')">Planning</button>
         <button (click)="scrollTo('how-it-works')">How it works</button>
         <button (click)="scrollTo('about')">About</button>
     </nav>
 
-    <div class="nav-actions">
-        <a routerLink="/login" class="signin-link">Sign in</a>
-        <a routerLink="/register" class="nav-cta">
-            Get started <span>→</span>
+    <div class="header-actions">
+        <a routerLink="/login" class="login-link">Sign in</a>
+        <a routerLink="/register" class="header-cta">
+            Get started <span>↗</span>
         </a>
     </div>
 </header>
@@ -25,208 +28,542 @@
 <main>
 
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero-section">
+        <div class="hero-grid-bg"></div>
 
         <div class="hero-container">
 
-            <div class="hero-content">
-
-                <div class="hero-badge">
-                    <span class="pulse-dot"></span>
-                    YOUR FINANCIAL FUTURE STARTS HERE
+            <div class="hero-copy">
+                <div class="hero-label">
+                    <span class="status-dot"></span>
+                    YOUR FINANCIAL FUTURE, ENGINEERED
                 </div>
 
                 <h1>
-                    Your money.
+                    Your life is a journey.
                     <br>
-                    Your goals.
+                    <span>Your finances should</span>
                     <br>
-                    <span>Your future.</span>
+                    <span class="gradient-text">move with you.</span>
                 </h1>
 
                 <p class="hero-description">
-                    Take control of your financial journey with
-                    one intelligent platform. Organize your finances,
-                    understand your wealth and plan for a more
-                    confident tomorrow.
+                    From your first salary to your retirement years,
+                    bring every financial decision together.
+                    Understand your net worth, manage investments,
+                    plan your goals and build a financially confident future.
                 </p>
 
-                <div class="hero-actions">
-                    <a routerLink="/register" class="primary-cta">
-                        Start your journey <span>→</span>
+                <div class="hero-buttons">
+                    <a routerLink="/register" class="primary-button">
+                        Start planning today
+                        <span>↗</span>
                     </a>
 
-                    <button class="secondary-cta" (click)="scrollTo('features')">
-                        Explore platform
+                    <button class="outline-button" (click)="scrollTo('features')">
+                        Explore the platform
+                        <span>↓</span>
                     </button>
                 </div>
 
-                <div class="hero-trust">
-                    <span>✓</span> Secure account access
-                    <span>✓</span> Your financial data
-                    <span>✓</span> One workspace
-                </div>
 
+
+                <div class="hero-bottom-note">
+                    <span class="note-line"></span>
+                    <span>PLAN FOR THE LIFE YOU WANT TO LIVE.</span>
+                </div>
             </div>
 
-            <!-- DASHBOARD VISUAL -->
+            <!-- FINANCIAL DASHBOARD ILLUSTRATION -->
             <div class="hero-visual">
 
-                <div class="visual-glow"></div>
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
 
-                <div class="floating-card floating-top">
-                    <span class="floating-icon">↗</span>
+                <div class="floating-insight insight-top">
+                    <div class="insight-icon blue-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
                     <div>
-                        <strong>Financial clarity</strong>
-                        <small>Everything in one place</small>
+                        <small>FINANCIAL INSIGHT</small>
+                        <strong>Know your net worth</strong>
                     </div>
                 </div>
 
-                <div class="dashboard-preview">
+                <div class="financial-dashboard">
 
-                    <div class="preview-header">
-                        <div>
-                            <span class="preview-brand-icon">F</span>
-                            <strong>Financial overview</strong>
+                    <div class="dashboard-header">
+                        <div class="dashboard-brand">
+                            <span class="mini-brand-icon">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </span>
+                            <div>
+                                <strong>60Ahead</strong>
+                                <small>Financial overview</small>
+                            </div>
                         </div>
-                        <span class="preview-menu">•••</span>
+                        <span class="dashboard-menu">•••</span>
                     </div>
 
-                    <div class="preview-welcome">
-                        <small>YOUR FINANCIAL SPACE</small>
-                        <h3>Welcome back!</h3>
-                        <p>Your financial journey at a glance.</p>
+                    <div class="dashboard-welcome">
+                        <span>YOUR FINANCIAL SNAPSHOT</span>
+                        <h3>See the bigger picture.</h3>
+                        <p>Your finances, all in one place.</p>
                     </div>
 
-                    <div class="preview-stats">
+                    <div class="dashboard-metrics">
 
-                        <div class="preview-stat">
-                            <span>Assets</span>
+                        <div class="metric-card">
+                            <div class="metric-heading">
+                                <span>Assets</span>
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
                             <strong>₹ 8,50,000</strong>
-                            <small>Track what you own</small>
+                            <small>What you own</small>
                         </div>
 
-                        <div class="preview-stat">
-                            <span>Liabilities</span>
+                        <div class="metric-card">
+                            <div class="metric-heading">
+                                <span>Liabilities</span>
+                                <i class="fa-solid fa-credit-card"></i>
+                            </div>
                             <strong>₹ 2,10,000</strong>
-                            <small>Manage what you owe</small>
+                            <small>What you owe</small>
                         </div>
 
                     </div>
 
-                    <div class="preview-networth">
+                    <div class="networth-card">
                         <div>
-                            <small>NET WORTH</small>
+                            <span>YOUR NET WORTH</span>
                             <h2>₹ 6,40,000</h2>
+                            <small>Assets minus liabilities</small>
                         </div>
-                        <span class="networth-icon">◇</span>
+                        <div class="networth-graphic">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
                     </div>
 
-                    <div class="preview-section-heading">
-                        Financial planning
-                        <span>Explore →</span>
+                    <div class="chart-heading">
+                        <div>
+                            <strong>Financial growth</strong>
+                            <small>A long-term perspective</small>
+                        </div>
+                        <span class="chart-period">OVERVIEW</span>
                     </div>
 
-                    <div class="preview-progress-list">
-                        <div class="preview-progress-item">
-                            <span class="progress-symbol blue">↗</span>
-                            <div>
-                                <strong>Income</strong>
-                                <small>Manage income sources</small>
-                            </div>
-                            <span>→</span>
+                    <div class="growth-chart">
+                        <div class="chart-y-axis">
+                            <span>100</span>
+                            <span>75</span>
+                            <span>50</span>
+                            <span>25</span>
                         </div>
 
-                        <div class="preview-progress-item">
-                            <span class="progress-symbol purple">◈</span>
-                            <div>
-                                <strong>Investments</strong>
-                                <small>Plan your wealth</small>
+                        <div class="chart-area">
+                            <div class="chart-grid-lines">
+                                <span></span><span></span>
+                                <span></span><span></span>
                             </div>
-                            <span>→</span>
-                        </div>
 
-                        <div class="preview-progress-item">
-                            <span class="progress-symbol teal">⌂</span>
-                            <div>
-                                <strong>Household</strong>
-                                <small>Plan together</small>
+                            <svg viewBox="0 0 360 130" preserveAspectRatio="none" class="growth-svg">
+                                <defs>
+                                    <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#5688F7" stop-opacity=".35" />
+                                        <stop offset="100%" stop-color="#5688F7" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+
+                                <path d="M0 112 C35 105 42 90 75 96
+                     S115 77 145 83
+                     S180 58 210 68
+                     S250 38 280 46
+                     S325 15 360 10
+                     L360 130 L0 130 Z" fill="url(#growthFill)" />
+
+                                <path d="M0 112 C35 105 42 90 75 96
+                     S115 77 145 83
+                     S180 58 210 68
+                     S250 38 280 46
+                     S325 15 360 10" fill="none" stroke="#5688F7" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+
+                            <div class="chart-x-axis">
+                                <span>START</span>
+                                <span>GROW</span>
+                                <span>BUILD</span>
+                                <span>FUTURE</span>
                             </div>
-                            <span>→</span>
                         </div>
+                    </div>
+
+                    <div class="dashboard-footer">
+                        <span><i class="fa-solid fa-circle-check"></i>
+                            Your financial journey, organized</span>
+                        <span>60Ahead</span>
                     </div>
 
                 </div>
 
-                <div class="floating-card floating-bottom">
-                    <span class="floating-icon shield">✓</span>
-                    <div>
-                        <strong>Built for your future</strong>
-                        <small>Plan smarter. Live better.</small>
+                <div class="floating-insight insight-bottom">
+                    <div class="insight-icon gold-icon">
+                        <i class="fa-solid fa-bullseye"></i>
                     </div>
+                    <div>
+                        <small>LONG-TERM PLANNING</small>
+                        <strong>Think beyond today.</strong>
+                    </div>
+                </div>
+
+                <div class="visual-caption">
+                    <span class="caption-dot"></span>
+                    ONE FINANCIAL PICTURE. EVERY LIFE STAGE.
                 </div>
 
             </div>
 
         </div>
+    </section>
 
-        <div class="hero-bottom">
-            <span>ONE PLATFORM</span>
-            <span class="bottom-line"></span>
-            <span>EVERY FINANCIAL DECISION</span>
-            <span class="bottom-line"></span>
-            <span>A CLEARER TOMORROW</span>
+
+    <!-- VALUE STRIP -->
+    <section class="value-strip">
+        <div class="value-strip-inner">
+            <div>
+                <i class="fa-solid fa-wallet"></i>
+                <span>Understand your wealth</span>
+            </div>
+            <div>
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Organize investments</span>
+            </div>
+            <div>
+                <i class="fa-solid fa-bullseye"></i>
+                <span>Plan life goals</span>
+            </div>
+            <div>
+                <i class="fa-solid fa-hourglass-half"></i>
+                <span>Prepare for retirement</span>
+            </div>
         </div>
-
     </section>
 
 
     <!-- FEATURES -->
-    <section class="features-section" id="features">
+    <section class="platform-section" id="features">
 
         <div class="section-container">
 
-            <div class="section-intro">
-                <span class="eyebrow">THE FINLONGEVITY TOOLKIT</span>
-
+            <div class="section-heading">
+                <span class="section-eyebrow">THE 60AHEAD ECOSYSTEM</span>
                 <h2>
-                    Everything you need to
-                    <span>manage your finances.</span>
+                    Your entire financial life.
+                    <span>One intelligent platform.</span>
                 </h2>
-
                 <p>
-                    From everyday financial management to long-term
-                    wealth planning, bring your complete financial
-                    picture together in one workspace.
+                    More than tracking numbers. Build a complete picture
+                    of your finances, understand your position and plan
+                    for the future with confidence.
                 </p>
             </div>
 
-            <div class="features-grid">
+            <div class="platform-grid">
 
-                @for (feature of features; track feature.title) {
-
-                <article class="feature-card">
-
-                    <div class="feature-icon">
-                        {{ feature.icon }}
+                <article class="platform-card featured-card">
+                    <div class="card-top">
+                        <span class="module-icon violet">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </span>
+                        <span class="module-number">01 / WEALTH</span>
                     </div>
-
-                    <h3>{{ feature.title }}</h3>
-
-                    <p>{{ feature.description }}</p>
-
-                    <a routerLink="/register">
-                        Explore feature <span>→</span>
+                    <h3>Assets & Liabilities</h3>
+                    <p>
+                        Organize what you own and what you owe.
+                        Get a consolidated view of your financial position
+                        and understand your overall net worth.
+                    </p>
+                    <div class="module-tags">
+                        <span>Asset tracking</span>
+                        <span>Debt overview</span>
+                        <span>Net worth</span>
+                    </div>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
                     </a>
-
+                    <div class="card-decoration wealth-decoration">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
                 </article>
 
-                }
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon blue">
+                            <i class="fa-solid fa-money-bill-transfer"></i>
+                        </span>
+                        <span class="module-number">02 / INCOME</span>
+                    </div>
+                    <h3>Income & Employment</h3>
+                    <p>
+                        Organize salary, employment details and income
+                        sources to understand your earning capacity.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon gold">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </span>
+                        <span class="module-number">03 / GOALS</span>
+                    </div>
+                    <h3>Financial Goal Planning</h3>
+                    <p>
+                        Bring your financial ambitions into focus.
+                        Plan for major milestones and long-term needs.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon green">
+                            <i class="fa-solid fa-seedling"></i>
+                        </span>
+                        <span class="module-number">04 / INVEST</span>
+                    </div>
+                    <h3>Investment Planning</h3>
+                    <p>
+                        Explore investment products, understand your
+                        preferences and organize your investment strategy.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="platform-card retirement-card">
+                    <div class="card-top">
+                        <span class="module-icon violet">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </span>
+                        <span class="module-number">05 / RETIREMENT</span>
+                    </div>
+                    <h3>Retirement Readiness</h3>
+                    <p>
+                        Look beyond your current finances.
+                        Assess your retirement position, consider debt
+                        obligations and prepare for life after work.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                    <div class="retirement-watermark">60+</div>
+                </article>
+
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon pink">
+                            <i class="fa-solid fa-people-roof"></i>
+                        </span>
+                        <span class="module-number">06 / HOUSEHOLD</span>
+                    </div>
+                    <h3>Family & Household</h3>
+                    <p>
+                        Connect your financial planning with your
+                        household, family members, nominees and beneficiaries.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon blue">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <span class="module-number">07 / PROFILE</span>
+                    </div>
+                    <h3>Risk & Preferences</h3>
+                    <p>
+                        Record your risk profile, financial preferences
+                        and investment suitability information.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="platform-card">
+                    <div class="card-top">
+                        <span class="module-icon gold">
+                            <i class="fa-solid fa-users"></i>
+                        </span>
+                        <span class="module-number">08 / BENEFICIARIES</span>
+                    </div>
+                    <h3>Nominee Management</h3>
+                    <p>
+                        Maintain nominee and beneficiary information
+                        as part of your broader financial organization.
+                    </p>
+                    <a routerLink="/register" class="card-link">
+                        Explore module <span>↗</span>
+                    </a>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- RETIREMENT PLANNING -->
+    <section class="planning-section" id="planning">
+
+        <div class="planning-container">
+
+            <div class="planning-content">
+                <span class="section-eyebrow light-eyebrow">
+                    THINK LONG TERM
+                </span>
+
+                <h2>
+                    Don't just plan
+                    <span>for tomorrow.</span>
+                    Plan for your 60s.
+                </h2>
+
+                <p>
+                    Retirement is not a single event.
+                    It is the result of years of financial decisions.
+                    Start understanding your financial position today
+                    and prepare for the life you want to live tomorrow.
+                </p>
+
+                <a routerLink="/register" class="planning-button">
+                    Start your financial journey <span>↗</span>
+                </a>
+            </div>
+
+            <div class="life-timeline">
+
+                <div class="timeline-line"></div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <div class="timeline-copy">
+                        <span>BUILD YOUR FOUNDATION</span>
+                        <h3>Start strong</h3>
+                        <p>Understand income, expenses, assets and liabilities.</p>
+                    </div>
+                    <span class="timeline-age">NOW</span>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div class="timeline-copy">
+                        <span>GROW YOUR WEALTH</span>
+                        <h3>Build consistently</h3>
+                        <p>Organize investments and work towards your goals.</p>
+                    </div>
+                    <span class="timeline-age">40s–50s</span>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node retirement-node">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <div class="timeline-copy">
+                        <span>YOUR NEXT CHAPTER</span>
+                        <h3>Live with confidence</h3>
+                        <p>Prepare for retirement and long-term financial needs.</p>
+                    </div>
+                    <span class="timeline-age">60+</span>
+                </div>
 
             </div>
 
         </div>
+    </section>
 
+
+    <!-- HOW IT WORKS -->
+    <section class="journey-section" id="how-it-works">
+
+        <div class="section-container">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">SIMPLE BY DESIGN</span>
+                <h2>
+                    Your financial journey.
+                    <span>Made more organized.</span>
+                </h2>
+                <p>
+                    Start with where you are today.
+                    Build your financial picture step by step.
+                </p>
+            </div>
+
+            <div class="journey-grid">
+
+                <article class="journey-card">
+                    <span class="journey-number">01</span>
+                    <div class="journey-icon">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h3>Create your profile</h3>
+                    <p>
+                        Set up your financial profile and
+                        provide your basic information.
+                    </p>
+                </article>
+
+                <article class="journey-card">
+                    <span class="journey-number">02</span>
+                    <div class="journey-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <h3>Organize your finances</h3>
+                    <p>
+                        Add your income, assets, liabilities
+                        and household information.
+                    </p>
+                </article>
+
+                <article class="journey-card">
+                    <span class="journey-number">03</span>
+                    <div class="journey-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h3>Understand your position</h3>
+                    <p>
+                        Review your net worth, risk profile
+                        and investment preferences.
+                    </p>
+                </article>
+
+                <article class="journey-card">
+                    <span class="journey-number">04</span>
+                    <div class="journey-icon">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <h3>Plan your future</h3>
+                    <p>
+                        Work towards financial goals and
+                        prepare for retirement.
+                    </p>
+                </article>
+
+            </div>
+        </div>
     </section>
 
 
@@ -235,165 +572,146 @@
 
         <div class="about-container">
 
-            <div class="about-visual">
+            <div class="about-illustration">
+                <div class="about-circle circle-back"></div>
 
-                <div class="about-main-card">
+                <div class="about-art-card">
+                    <span class="art-label">YOUR FINANCIAL JOURNEY</span>
 
-                    <span class="eyebrow">YOUR FINANCIAL COMPASS</span>
-
-                    <div class="about-circle">
-                        <span>F</span>
+                    <div class="art-main-icon">
+                        <i class="fa-solid fa-compass"></i>
                     </div>
 
-                    <h3>One picture. Better decisions.</h3>
-
+                    <h3>Every decision shapes your future.</h3>
                     <p>
-                        Understand your finances beyond individual
-                        numbers.
+                        Bring your finances together.
+                        Understand your present.
+                        Prepare for what comes next.
                     </p>
 
+                    <div class="art-footer">
+                        <span>PLAN</span>
+                        <span>GROW</span>
+                        <span>LIVE</span>
+                    </div>
                 </div>
 
-                <div class="about-floating">
-                    <span>✦</span>
-                    Financial clarity begins here.
+                <div class="about-float float-one">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Financial clarity
                 </div>
 
+                <div class="about-float float-two">
+                    <i class="fa-solid fa-seedling"></i>
+                    Long-term thinking
+                </div>
             </div>
 
-            <div class="about-content">
-
-                <span class="eyebrow">A BETTER WAY TO PLAN</span>
+            <div class="about-copy">
+                <span class="section-eyebrow">WHY 60AHEAD EXISTS</span>
 
                 <h2>
-                    Your finances deserve
-                    <span>more than scattered spreadsheets.</span>
+                    A better financial
+                    <span>picture starts here.</span>
                 </h2>
 
                 <p>
-                    FinLongevity brings your financial information
-                    together so you can understand where you stand,
-                    organize your goals and make more informed
-                    financial decisions.
+                    Financial information is often scattered across
+                    accounts, investments, debts and documents.
+                    Understanding the complete picture can be difficult.
                 </p>
 
-                <div class="about-points">
-                    <div><span>✓</span> A unified financial workspace</div>
-                    <div><span>✓</span> Organized financial information</div>
-                    <div><span>✓</span> Personalized investment preferences</div>
-                    <div><span>✓</span> Household financial planning</div>
+                <p>
+                    60Ahead brings these important financial dimensions
+                    into one organized platform, helping you understand
+                    your current position and approach long-term planning
+                    with greater clarity.
+                </p>
+
+                <div class="about-checks">
+                    <div><i class="fa-solid fa-check"></i> One consolidated financial picture</div>
+                    <div><i class="fa-solid fa-check"></i> A structured view of assets and debts</div>
+                    <div><i class="fa-solid fa-check"></i> Investment and retirement planning</div>
+                    <div><i class="fa-solid fa-check"></i> Financial planning across life stages</div>
                 </div>
 
-                <a routerLink="/register" class="primary-cta">
-                    Discover FinLongevity →
+                <a routerLink="/register" class="about-link">
+                    Build your financial picture <span>↗</span>
                 </a>
-
             </div>
 
         </div>
-
-    </section>
-
-
-    <!-- HOW IT WORKS -->
-    <section class="steps-section" id="how-it-works">
-
-        <div class="section-container">
-
-            <div class="section-intro">
-                <span class="eyebrow">YOUR JOURNEY</span>
-
-                <h2>
-                    Four steps towards
-                    <span>financial clarity.</span>
-                </h2>
-
-                <p>
-                    Getting started is simple. Build your financial
-                    picture one step at a time.
-                </p>
-            </div>
-
-            <div class="steps-grid">
-
-                @for (step of steps; track step.number) {
-
-                <article class="step-card">
-
-                    <span class="step-number">{{ step.number }}</span>
-
-                    <div class="step-line"></div>
-
-                    <h3>{{ step.title }}</h3>
-
-                    <p>{{ step.description }}</p>
-
-                </article>
-
-                }
-
-            </div>
-
-        </div>
-
     </section>
 
 
     <!-- FINAL CTA -->
-    <section class="final-cta">
+    <section class="final-section">
 
-        <div class="final-cta-content">
+        <div class="final-background-circle"></div>
 
-            <span class="eyebrow">THE FUTURE STARTS TODAY</span>
+        <div class="final-content">
+            <span class="final-eyebrow">YOUR FUTURE IS WORTH PLANNING</span>
 
             <h2>
-                Make your financial future
-                <span>a little clearer.</span>
+                The life you want at 60
+                <span>starts with decisions today.</span>
             </h2>
 
             <p>
-                Start organizing your finances and take the next
-                step towards a more informed financial journey.
+                Take the first step towards understanding,
+                organizing and planning your financial future.
             </p>
 
-            <div class="final-actions">
-
-                <a routerLink="/register" class="primary-cta">
-                    Create your free account →
+            <div class="final-buttons">
+                <a routerLink="/register" class="final-primary">
+                    Create your account <span>↗</span>
                 </a>
-
-                <a routerLink="/login" class="final-signin">
-                    Already have an account? Sign in
+                <a routerLink="/login" class="final-secondary">
+                    Already a member? Sign in
                 </a>
-
             </div>
-
         </div>
 
-        <div class="cta-decoration">F</div>
-
+        <div class="final-decoration">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+        </div>
     </section>
 
 </main>
 
 
 <!-- FOOTER -->
-<footer class="landing-footer">
+<footer class="site-footer">
 
-    <a routerLink="/" class="brand">
-        <span class="brand-icon">F</span>
+    <div class="footer-main">
 
-        <span class="brand-name">
-            finlongevity
-            <small>YOUR FINANCIAL COMPASS</small>
-        </span>
-    </a>
+        <a routerLink="/" class="brand footer-brand">
+            <span class="brand-symbol">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+            </span>
+            <span class="brand-copy">
+                <strong>60Ahead</strong>
+                <small>BY FINLONGEVITY</small>
+            </span>
+        </a>
 
-    <p>© 2026 FinLongevity. Your financial compass.</p>
+        <p>
+            Financial clarity for today.
+            Confidence for tomorrow.
+        </p>
 
-    <div class="footer-links">
-        <a routerLink="/login">Sign in</a>
-        <a routerLink="/register">Get started</a>
+        <div class="footer-nav">
+            <button (click)="scrollTo('features')">Platform</button>
+            <button (click)="scrollTo('planning')">Planning</button>
+            <button (click)="scrollTo('about')">About</button>
+            <a routerLink="/login">Sign in</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <span>© 2026 60Ahead by FinLongevity. All rights reserved.</span>
+        <span>Plan today. Think beyond tomorrow.</span>
     </div>
 
 </footer>
