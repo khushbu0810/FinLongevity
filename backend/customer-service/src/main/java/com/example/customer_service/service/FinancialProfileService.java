@@ -9,6 +9,8 @@ import com.example.customer_service.model.income.EmploymentDetails;
 import com.example.customer_service.model.income.IncomeSource;
 import com.example.customer_service.repository.EmploymentDetailsRepository;
 import com.example.customer_service.repository.IncomeSourceRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ public class FinancialProfileService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "customer-employment", key = "@customerCacheKey.currentUserId()")
     public EmploymentResponse saveEmployment(EmploymentRequest request) {
         String userId = currentUserId();
         EmploymentDetails empDetails = employmentRepository.findByIdentityUserId(userId)
@@ -55,6 +58,7 @@ public class FinancialProfileService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "customer-employment", key = "@customerCacheKey.currentUserId()")
     public EmploymentResponse getEmployment() {
         EmploymentDetails e = employmentRepository.findByIdentityUserId(currentUserId())
                 .orElseThrow(() -> new ResponseStatusException(

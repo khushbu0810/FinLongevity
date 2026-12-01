@@ -5,6 +5,8 @@ import com.example.customer_service.dto.risk_profile.RiskProfileRequest;
 import com.example.customer_service.dto.risk_profile.RiskProfileResponse;
 import com.example.customer_service.model.risk_profile.CustomerRiskProfile;
 import com.example.customer_service.repository.RiskProfileRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +26,7 @@ public class RiskProfileService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "customer-risk-profile", key = "@customerCacheKey.currentUserId()")
     public RiskProfileResponse saveOrUpdate(RiskProfileRequest request) {
         String identityUserId = getAuthenticatedUserId();
 
@@ -46,6 +49,7 @@ public class RiskProfileService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "customer-risk-profile", key = "@customerCacheKey.currentUserId()")
     public RiskProfileResponse getMyRiskProfile() {
         String identityUserId = getAuthenticatedUserId();
 
