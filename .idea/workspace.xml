@@ -4,22 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="debugging google oAuth">
-      <change afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/java/com/example/api_gateway/service/WebSocketTicketValidator.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/config/GatewayIdentityHandshakeInterceptor.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/config/GatewayPrincipalHandshakeHandler.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/config/WebSocketConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/controller/ChatTicketController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/WebSocketTicketPayload.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/WebSocketTicketResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatTicketService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/java/com/example/api_gateway/config/JwtGatewayFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/java/com/example/api_gateway/config/JwtGatewayFilter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/GatewayUserPrincipal.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/GatewayUserPrincipal.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/RedisCacheConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/RedisCacheConfig.java" afterDir="false" />
-    </list>
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="backend websocket configuration done" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -450,7 +435,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796124839179</updated>
     </task>
-    <option name="localTasksCounter" value="27" />
+    <task id="LOCAL-00027" summary="backend websocket configuration done">
+      <option name="closed" value="true" />
+      <created>1796129432788</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1796129432788</updated>
+    </task>
+    <option name="localTasksCounter" value="28" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -489,6 +482,7 @@
     <MESSAGE value="implemented circuit breaker &amp; retries in financial engine for customer &amp; investment service" />
     <MESSAGE value="implemented google auth 2.0 in backend and frontend" />
     <MESSAGE value="debugging google oAuth" />
-    <option name="LAST_COMMIT_MESSAGE" value="debugging google oAuth" />
+    <MESSAGE value="backend websocket configuration done" />
+    <option name="LAST_COMMIT_MESSAGE" value="backend websocket configuration done" />
   </component>
 </project>
