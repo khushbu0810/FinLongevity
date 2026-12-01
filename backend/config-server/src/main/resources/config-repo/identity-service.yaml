@@ -17,6 +17,33 @@ spring:
     discovery:
       enabled: true
 
+# Why Redis?
+#  We'll store a randomly generated login code against the user's ID for just 60 seconds.
+#  Angular will exchange that code for the existing FinLongevity JWT. The code will be single-use.
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 811608941284-74mfl51cf3sfgh1ss6a5opiko70799nf.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "http://localhost:8082/api/identity/login/oauth2/code/google"
+
+app:
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
+
 eureka:
   client:
     service-url:

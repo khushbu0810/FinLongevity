@@ -183,7 +183,27 @@ Ensure that the required microservices are running and registered with Eureka be
 
 ## 7. Application Workflows
 
+## GOOGLE LOGIN
+
+
+flowchart TD
+A[Google OAuth callback] --> B[Validate Google identity]
+B --> C[GoogleOAuthUserService]
+C --> D{Google subject exists?}
+D -->|Yes| E[Load existing user]
+D -->|No| F{Email already exists?}
+F -->|Yes| G[Reject automatic linking]
+F -->|No| H[Create Google user]
+E --> I[Generate one-time login code]
+H --> I
+I --> J[Angular exchanges code]
+J --> K[Existing FinLongevity JWT]
+
+<br>
+
 ### 7.1 User Registration and Authentication
+
+
 ```mermaid
 sequenceDiagram
     autonumber

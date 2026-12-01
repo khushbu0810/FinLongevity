@@ -1,5 +1,6 @@
 package com.example.identity_service.entity;
 
+import com.example.identity_service.enums.AuthProvider;
 import com.example.identity_service.enums.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,6 +38,13 @@ public class AppUser implements UserDetails {
     @Column(nullable = false, length = 30)
     private Role role = Role.CUSTOMER;
 
+    @Column(unique = true, length = 255)
+    private String googleSubject;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -53,6 +61,7 @@ public class AppUser implements UserDetails {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.authProvider = AuthProvider.LOCAL;
     }
 
     @Override

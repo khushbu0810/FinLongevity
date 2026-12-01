@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth-service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -47,5 +48,10 @@ export class Login {
         this.loading.set(false);
       }
     });
+  }
+  signInWithGoogle(): void {
+    window.location.assign(
+      `${environment.apiUrl}/api/identity/oauth2/authorization/google`
+    );
   }
 }
