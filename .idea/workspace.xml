@@ -5,11 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="updated README.md">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/CustomerServiceClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/CustomerServiceClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/InvestmentServiceClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/InvestmentServiceClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -92,7 +89,7 @@
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "feature/circuit-breaker__Retry",
+    "git-widget-placeholder": "feature/23-api__rate__limiting",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/projects/FinLongevity/backend/customer-service/src/main/java/com/example/customer_service/config",
@@ -128,13 +125,13 @@
       <command value="mvn clean install" />
     </option>
   </component>
-  <component name="RunManager" selected="Docker.backend: Compose Deployment">
-    <configuration name="EurekaDiscoveryServerApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.eureka_discovery_server.EurekaDiscoveryServerApplication" />
-      <module name="eureka-discovery-server" />
+  <component name="RunManager" selected="Application.PaymentServiceApplication">
+    <configuration name="CustomerServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.customer_service.CustomerServiceApplication" />
+      <module name="customer-service" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="com.example.eureka_discovery_server.*" />
+          <option name="PATTERN" value="com.example.customer_service.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -142,25 +139,12 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FinancialEngineServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.financial_engine_service.FinancialEngineServiceApplication" />
-      <module name="financial-engine-service" />
+    <configuration name="IdentityServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.identity_service.IdentityServiceApplication" />
+      <module name="identity-service" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="com.example.financial_engine_service.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="GoalServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.goal_service.GoalServiceApplication" />
-      <module name="goal-service" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.example.goal_service.*" />
+          <option name="PATTERN" value="com.example.identity_service.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -181,27 +165,45 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="PaymentServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.payment_service.PaymentServiceApplication" />
+      <module name="payment-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.payment_service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ProviderProductServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.provider_product_service.ProviderProductServiceApplication" />
+      <module name="provider-product-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.provider_product_service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
       </deployment>
       <method v="2" />
     </configuration>
-    <configuration name="backend: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
-      <deployment type="docker-compose.yml">
-        <settings>
-          <option name="sourceFilePath" value="backend/docker-compose.yml" />
-        </settings>
-      </deployment>
-      <method v="2" />
-    </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Docker.backend: Compose Deployment" />
+        <item itemvalue="Application.ProviderProductServiceApplication" />
+        <item itemvalue="Application.PaymentServiceApplication" />
         <item itemvalue="Application.InvestmentServiceApplication" />
-        <item itemvalue="Application.FinancialEngineServiceApplication" />
-        <item itemvalue="Application.EurekaDiscoveryServerApplication" />
-        <item itemvalue="Application.GoalServiceApplication" />
+        <item itemvalue="Application.IdentityServiceApplication" />
+        <item itemvalue="Application.CustomerServiceApplication" />
       </list>
     </recent_temporary>
   </component>
@@ -404,7 +406,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795947528989</updated>
     </task>
-    <option name="localTasksCounter" value="24" />
+    <task id="LOCAL-00024" summary="implemented circuit breaker &amp; retries in financial engine for customer &amp; investment service">
+      <option name="closed" value="true" />
+      <created>1796097341944</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1796097341944</updated>
+    </task>
+    <option name="localTasksCounter" value="25" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -440,6 +450,7 @@
     <MESSAGE value="phase 1-2 completed" />
     <MESSAGE value="changes frontend backend sync" />
     <MESSAGE value="updated README.md" />
-    <option name="LAST_COMMIT_MESSAGE" value="updated README.md" />
+    <MESSAGE value="implemented circuit breaker &amp; retries in financial engine for customer &amp; investment service" />
+    <option name="LAST_COMMIT_MESSAGE" value="implemented circuit breaker &amp; retries in financial engine for customer &amp; investment service" />
   </component>
 </project>
