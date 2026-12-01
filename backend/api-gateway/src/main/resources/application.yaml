@@ -6,12 +6,46 @@ spring:
       server:
         webflux:
           routes:
+            # IDENTITY RATE LIMITING
+            - id: identity-login-rate-limit
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/identity/auth/login
+              filters:
+                - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 12
+
+            - id: identity-register-rate-limit
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/identity/auth/register
+              filters:
+                - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 20
+            #   ----------- RATE LIMITING ENDS ----------------
+
             - id: identity-service
               uri: lb://identity-service
               predicates:
                 - Path=/api/identity/**
               filters:
                 - StripPrefix=2
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 300
+                    redis-rate-limiter.requestedTokens: 3
             - id: customer-service
               uri: lb://customer-service
               predicates:
@@ -28,10 +62,46 @@ spring:
               uri: lb://product-provider-service
               predicates:
                 - Path=/api/products/**
+
+            # PAYMENT RATE LIMITING
+            - id: payment-create-rate-limit
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: payment-process-rate-limit
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments/*/process-mock
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+            #   ----------- RATE LIMITING ENDS ----------------
+
             - id: payment-service
               uri: lb://payment-service
               predicates:
                 - Path=/api/payments/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 300
+                    redis-rate-limiter.requestedTokens: 3
             - id: insurance-service
               uri: lb://insurance-service
               predicates:
@@ -40,11 +110,80 @@ spring:
               uri: lb://goal-service
               predicates:
                 - Path=/api/goals/**
+
+            # FINANCIAL ENGINE RATE LIMITING
+            - id: financial-analysis-rate-limit
+              uri: lb://financial-engine-service
+              predicates:
+                - Path=/api/financial-engine/analyze
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: personal-analysis-rate-limit
+              uri: lb://financial-engine-service
+              predicates:
+                - Path=/api/financial-engine/analyze/me
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: retirement-projection-rate-limit
+              uri: lb://financial-engine-service
+              predicates:
+                - Path=/api/financial-engine/analyses/*/retirement-projection
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: debt-assessment-rate-limit
+              uri: lb://financial-engine-service
+              predicates:
+                - Path=/api/financial-engine/debt/retirement-assessment/me
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+
+            - id: retirement-prefill-rate-limit
+              uri: lb://financial-engine-service
+              predicates:
+                - Path=/api/financial-engine/retirement/prefill/me
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 6
+            #   ----------- RATE LIMITING ENDS ----------------
+
             - id: financial-engine-service
               uri: lb://financial-engine-service
               predicates:
                 - Path=/api/financial-engine/**
-
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 300
+                    redis-rate-limiter.requestedTokens: 3
             #SWAGGER DOCUMENTATION ROUTES
             - id: identity-swagger
               uri: lb://identity-service
@@ -94,7 +233,7 @@ spring:
                 - Path=/financial-engine/v3/api-docs
               filters:
                 - StripPrefix=1
-#    CORS -------------
+      #    CORS -------------
       globalcors:
         add-to-simple-url-handler-mapping: true
         cors-configurations:
@@ -111,6 +250,12 @@ spring:
             allowedHeaders:
               - "*"
             allowCredentials: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
 
 #SWAGGER UI CONFIGURATION
 springdoc:

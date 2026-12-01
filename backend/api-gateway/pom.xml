@@ -40,6 +40,14 @@
             <version>3.2.0</version>
         </dependency>
 
+
+        <!-- Reactive Redis support for Spring Cloud Gateway Rate Limiter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis-reactive</artifactId>
+        </dependency>
+
+
         <!-- JWT -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
