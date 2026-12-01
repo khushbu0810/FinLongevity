@@ -6,18 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="updated README.md">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/CustomerServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/CustomerServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/CustomerProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/CustomerProfileService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/FinancialProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/FinancialProfileService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/RiskProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/service/RiskProfileService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/ProviderProductServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/ProviderProductServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/service/ProductService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/service/ProductService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/service/ProviderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/service/ProviderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/CustomerServiceClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/CustomerServiceClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/InvestmentServiceClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/client/InvestmentServiceClient.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -44,7 +36,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="feature/18-goal-service" />
+        <entry key="$PROJECT_DIR$" value="feature/21-redis" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -100,7 +92,7 @@
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "feature/21-redis",
+    "git-widget-placeholder": "feature/circuit-breaker__Retry",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/projects/FinLongevity/backend/customer-service/src/main/java/com/example/customer_service/config",

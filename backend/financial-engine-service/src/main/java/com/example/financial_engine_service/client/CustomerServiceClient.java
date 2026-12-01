@@ -1,21 +1,37 @@
+
 package com.example.financial_engine_service.client;
 
 import com.example.financial_engine_service.dto.CustomerFinancialDataResponse;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.retry.Retry;
+import io.github.resilience4j.retry.RetryRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 @Component
 public class CustomerServiceClient {
 
     private final RestClient restClient;
+    private final CircuitBreakerRegistry circuitBreakerRegistry;
+    private final RetryRegistry retryRegistry;
 
     public CustomerServiceClient(
-            @Qualifier("customerServiceRestClient") RestClient customerServiceRestClient) {
+            @Qualifier("customerServiceRestClient") RestClient customerServiceRestClient,
+            CircuitBreakerRegistry circuitBreakerRegistry,
+            RetryRegistry retryRegistry) {
+
         this.restClient = customerServiceRestClient;
+        this.circuitBreakerRegistry = circuitBreakerRegistry;
+        this.retryRegistry = retryRegistry;
     }
 
     public CustomerFinancialDataResponse getCustomerFinancialData(Long userId, String email, String role) {
@@ -36,26 +52,41 @@ public class CustomerServiceClient {
     }
 
     private JsonNode get(Long userId, String email, String role, String path) {
-        return restClient.get()
-                .uri(path)
-                .headers(headers -> addIdentityHeaders(headers, userId, email, role))
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .body(JsonNode.class);
+        return executeWithResilience("customerService", () ->
+                restClient.get()
+                        .uri(path)
+                        .headers(headers -> addIdentityHeaders(headers, userId, email, role))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .retrieve()
+                        .body(JsonNode.class));
     }
 
     private JsonNode getOptional(Long userId, String email, String role, String path) {
         try {
             return get(userId, email, role, path);
-        } catch (org.springframework.web.client.HttpClientErrorException.NotFound ex) {
+        } catch (HttpClientErrorException.NotFound ex) {
             return null;
         }
+    }
+
+    private <T> T executeWithResilience(String instanceName, Supplier<T> supplier) {
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(instanceName);
+        Retry retry = retryRegistry.retry(instanceName);
+        Supplier<T> decoratedSupplier = Retry.decorateSupplier(
+                retry,
+                CircuitBreaker.decorateSupplier(
+                        circuitBreaker,
+                        supplier
+                )
+        );
+
+        return decoratedSupplier.get();
     }
 
     private void addIdentityHeaders(HttpHeaders headers, Long userId, String email, String role) {
         headers.set("X-Authenticated-User-Id", userId.toString());
         headers.set("X-Authenticated-User-Email", email);
         headers.set("X-Authenticated-User-Role", role);
-        headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
     }
 }

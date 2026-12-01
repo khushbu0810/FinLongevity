@@ -22,6 +22,68 @@ eureka:
     service-url:
       defaultZone: http://localhost:8010/eureka
 
+#  Setting	            Value	Purpose
+#  Failure threshold	50%	    Opens circuit when failures reach 50%
+#  Sliding window	    10      calls	Evaluates the last 10 calls
+#  Minimum calls	    5	    Starts evaluating after 5 calls
+#  Open duration	    10s	    Stops calls temporarily
+#  Half-open calls	    3	    Tests recovery with 3 calls
+#  Retry attempts	    3	    Maximum attempts, including original call
+#  Retry delay	        500ms	First retry delay
+#  Backoff multiplier	2	    Subsequent delay increases exponentially
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        eventConsumerBufferSize: 10
+
+        # Only transient failures count toward opening the circuit
+        recordExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+
+        # Client errors should not open the circuit
+        ignoreExceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+    instances:
+      customerService:
+        baseConfig: default
+
+      investmentService:
+        baseConfig: default
+
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+
+        ignoreExceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+    instances:
+      customerService:
+        baseConfig: default
+
+      investmentService:
+        baseConfig: default
+
 security:
   jwt:
     secret-base64: ${JWT_SECRET_BASE64:VGhpc0lzQVN1cGVyU2VjcmV0S2V5Rm9yRmluTG9uZ2V2aXR5RGV2T25seTEyMzQ1Njc4OTA=}
