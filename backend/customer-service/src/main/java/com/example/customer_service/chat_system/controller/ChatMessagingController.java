@@ -1,5 +1,6 @@
 package com.example.customer_service.chat_system.controller;
 
+import com.example.customer_service.chat_system.dto.ChatInboxEvent;
 import com.example.customer_service.chat_system.dto.ChatMessageReceiptResponse;
 import com.example.customer_service.chat_system.dto.ChatMessageResponse;
 import com.example.customer_service.chat_system.dto.SendChatMessageRequest;
@@ -58,6 +59,19 @@ public class ChatMessagingController {
                 "/topic/conversations/" + conversationId,
                 response
         );
+
+        // Send private inbox updates to all active conversation participants.
+        List<ChatInboxEvent> inboxEvents =
+                messageService.buildInboxEvents(response);
+
+        for (ChatInboxEvent event : inboxEvents) {
+
+            messagingTemplate.convertAndSendToUser(
+                    event.recipientUserId(),
+                    "/queue/chat/inbox",
+                    event
+            );
+        }
     }
 
     @MessageMapping("/chat/messages/{messageId}/delivered")

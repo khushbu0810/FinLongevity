@@ -9,7 +9,10 @@ public record ChatConversationListResponse(
         UUID conversationId,
         ConversationType conversationType,
         String title,
+        String participantUserId,
+        String participantName,
         Instant createdAt,
         Instant lastMessageAt,
+        String lastMessagePreview,
         long unreadCount
 ) {}

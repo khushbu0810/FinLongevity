@@ -4,13 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="backend websocket configuration done">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="backend + frontend chat system done">
+      <change beforePath="$PROJECT_DIR$/.idea/dbnavigator.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dbnavigator.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/config/WebSocketConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/config/WebSocketConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/controller/ChatMessagingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/controller/ChatMessagingController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatConversationListResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatConversationListResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/repository/ChatMessageRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/repository/ChatMessageRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatMessageService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatMessageService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/repository/CustomerProfileRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/repository/CustomerProfileRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.css" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.css" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -211,8 +220,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.CustomerServiceApplication" />
         <item itemvalue="Application.IdentityServiceApplication" />
+        <item itemvalue="Application.CustomerServiceApplication" />
         <item itemvalue="Application.ConfigServerApplication" />
         <item itemvalue="Application.ApiGatewayApplication" />
         <item itemvalue="Application.EurekaDiscoveryServerApplication" />
@@ -450,7 +459,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796129432788</updated>
     </task>
-    <option name="localTasksCounter" value="28" />
+    <task id="LOCAL-00028" summary="backend + frontend chat system done">
+      <option name="closed" value="true" />
+      <created>1796226379806</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1796226379813</updated>
+    </task>
+    <option name="localTasksCounter" value="29" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -465,7 +482,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Eureka discovery server completed." />
     <MESSAGE value="updated POM files for all services" />
     <MESSAGE value="added configurations to start and also added basic identity service configs" />
     <MESSAGE value="added health controller &amp; updated identity-yaml for DB url" />
@@ -490,6 +506,7 @@
     <MESSAGE value="implemented google auth 2.0 in backend and frontend" />
     <MESSAGE value="debugging google oAuth" />
     <MESSAGE value="backend websocket configuration done" />
-    <option name="LAST_COMMIT_MESSAGE" value="backend websocket configuration done" />
+    <MESSAGE value="backend + frontend chat system done" />
+    <option name="LAST_COMMIT_MESSAGE" value="backend + frontend chat system done" />
   </component>
 </project>

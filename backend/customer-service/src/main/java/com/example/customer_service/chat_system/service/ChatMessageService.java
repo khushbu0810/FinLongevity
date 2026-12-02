@@ -1,6 +1,7 @@
 
 package com.example.customer_service.chat_system.service;
 
+import com.example.customer_service.chat_system.dto.ChatInboxEvent;
 import com.example.customer_service.chat_system.dto.ChatMessageReceiptResponse;
 import com.example.customer_service.chat_system.dto.ChatMessageResponse;
 import com.example.customer_service.chat_system.model.*;
@@ -175,6 +176,42 @@ public class ChatMessageService {
                 savedMessage.getEditedAt(),
                 false
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatInboxEvent> buildInboxEvents(ChatMessageResponse message) {
+
+        List<ChatParticipant> participants =
+                participantRepository.findByConversationIdAndActiveTrue(
+                        message.conversationId()
+                );
+
+        List<ChatInboxEvent> events = new ArrayList<>();
+
+        for (ChatParticipant participant : participants) {
+
+            String userId = participant.getCustomerId();
+
+            long unreadCount =
+                    receiptRepository
+                            .countByUserIdAndMessage_Conversation_IdAndReadAtIsNull(
+                                    userId,
+                                    message.conversationId()
+                            );
+
+            events.add(new ChatInboxEvent(
+                    message.conversationId(),
+                    message.messageId(),
+                    userId,
+                    message.senderId(),
+                    message.content(),
+                    message.messageType(),
+                    message.createdAt(),
+                    unreadCount
+            ));
+        }
+
+        return events;
     }
 
     @Transactional

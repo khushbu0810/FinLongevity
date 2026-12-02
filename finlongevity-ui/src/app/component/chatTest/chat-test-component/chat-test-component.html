@@ -1,1 +1,129 @@
-<p>chat-test-component works!</p>
+<div class="chat-page">
+
+    <div class="chat-window">
+
+        <!-- Header -->
+        <header class="chat-header">
+
+            <div class="header-user">
+
+                <div class="user-avatar">FL</div>
+
+                <div>
+                    <h2>FinLongevity Chat</h2>
+
+                    <span class="connection-status">
+                        <span class="status-dot" [class.online]="chat.connected()">
+                        </span>
+
+                        {{ chat.connected() ? 'Connected' : 'Disconnected' }}
+                    </span>
+                </div>
+
+            </div>
+
+            <button class="disconnect-btn" (click)="disconnect()" [disabled]="!chat.connected()">
+                Disconnect
+            </button>
+
+        </header>
+
+
+        <!-- Conversation ID -->
+        <div class="conversation-info">
+
+            <input [(ngModel)]="conversationId" placeholder="Conversation UUID" [disabled]="chat.connected()">
+
+            <button (click)="connect()" [disabled]="chat.connected() || chat.connecting() || !conversationId.trim()">
+
+                {{ chat.connecting() ? 'Connecting...' : 'Connect' }}
+
+            </button>
+
+        </div>
+
+
+        <!-- Messages -->
+        <main class="messages-area" #messagesContainer>
+
+            <div class="history-loader" *ngIf="historyLoading()">
+                Loading conversation...
+            </div>
+
+            <div class="empty-state" *ngIf="!historyLoading() && receivedMessages().length === 0">
+
+                <div class="empty-icon">💬</div>
+
+                <h3>Start a conversation</h3>
+
+                <p>Your messages will appear here.</p>
+
+            </div>
+
+
+            <div *ngFor="let item of receivedMessages()" class="message-row" [class.my-message-row]="isMyMessage(item)">
+
+                <div class="message-bubble" [class.my-message]="isMyMessage(item)"
+                    [class.other-message]="!isMyMessage(item)">
+
+                    <span class="sender-label" *ngIf="!isMyMessage(item)">
+
+                        {{ item.senderId }}
+
+                    </span>
+
+                    <p>{{ item.content }}</p>
+
+                    <div class="message-meta">
+
+                        <span>
+                            {{ item.createdAt | date:'shortTime' }}
+                        </span>
+
+                        <span *ngIf="isMyMessage(item)" class="receipt-status"
+                            [class.read]="getReceiptStatus(item) === 'read'">
+
+                            <ng-container [ngSwitch]="getReceiptStatus(item)">
+
+                                <span *ngSwitchCase="'sent'">✓</span>
+
+                                <span *ngSwitchCase="'delivered'">✓✓</span>
+
+                                <span *ngSwitchCase="'read'">✓✓</span>
+
+                            </ng-container>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <!-- Message Input -->
+        <footer class="chat-input-area">
+
+            <input [(ngModel)]="message" placeholder="Write a message..." [disabled]="!chat.connected()"
+                (keyup.enter)="sendMessage()">
+
+            <button class="send-btn" (click)="sendMessage()" [disabled]="!chat.connected() || !message.trim()">
+
+                Send ➤
+
+            </button>
+
+        </footer>
+
+
+        <!-- Error -->
+        <p *ngIf="errorMessage" class="error-message">
+            {{ errorMessage }}
+        </p>
+
+    </div>
+
+</div>

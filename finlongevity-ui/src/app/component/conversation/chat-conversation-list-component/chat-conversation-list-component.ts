@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +7,19 @@ import {
   ChatConversation,
   ChatConversationService
 } from '../../../services/chat-conversation-service';
+import { ChatWebSocketService } from '../../../services/chat-web-socket-service';
+import { StompSubscription } from '@stomp/stompjs';
 
+interface ChatInboxEvent {
+  conversationId: string;
+  messageId: string;
+  recipientUserId: string;
+  senderId: string;
+  content: string;
+  messageType: string;
+  createdAt: string;
+  unreadCount: number;
+}
 @Component({
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule],
@@ -15,8 +27,7 @@ import {
   styleUrl: './chat-conversation-list-component.css',
   templateUrl: './chat-conversation-list-component.html',
 })
-export class ChatConversationListComponent implements OnInit {
-
+export class ChatConversationListComponent implements OnInit, OnDestroy {
   conversations = signal<ChatConversation[]>([]);
   loading = signal(false);
   errorMessage = signal('');
@@ -26,15 +37,123 @@ export class ChatConversationListComponent implements OnInit {
   creatingConversation = signal(false);
   createError = signal('');
 
+  private inboxSubscription: StompSubscription | null = null;
+
   constructor(
     private readonly conversationService: ChatConversationService,
-    private readonly router: Router
+    private readonly chatWebSocketService: ChatWebSocketService,
+    private readonly router: Router,
+    private readonly ngZone: NgZone
   ) { }
 
   ngOnInit(): void {
-    this.loadConversations();
+    this.initializeInbox();
   }
 
+  private async initializeInbox(): Promise<void> {
+    // Load existing conversations first.
+    await this.loadConversations();
+
+    try {
+      // Reuse the existing connection if already connected.
+      await this.chatWebSocketService.connect();
+
+      this.inboxSubscription =
+        this.chatWebSocketService.subscribe(
+          '/user/queue/chat/inbox',
+          message => {
+            try {
+              const event: ChatInboxEvent =
+                JSON.parse(message.body);
+
+              this.ngZone.run(() => {
+                this.handleInboxEvent(event);
+              });
+
+            } catch (error) {
+              console.error('Invalid inbox event:', error);
+            }
+          }
+        );
+
+      console.log('Real-time inbox subscription active.');
+
+    } catch (error) {
+      console.error('Unable to connect to real-time inbox:', error);
+      // The REST conversation list remains available.
+    }
+  }
+
+  private handleInboxEvent(event: ChatInboxEvent): void {
+
+    this.conversations.update(currentConversations => {
+
+      const updatedConversations = currentConversations.map(
+        conversation => {
+
+          if (conversation.conversationId !== event.conversationId) {
+            return conversation;
+          }
+
+          return {
+            ...conversation,
+            lastMessagePreview: event.content,
+            lastMessageAt: event.createdAt,
+            unreadCount: event.unreadCount
+          };
+        }
+      );
+
+      // Move the recently updated conversation to the top.
+      return updatedConversations.sort((a, b) => {
+        const dateA = a.lastMessageAt
+          ? new Date(a.lastMessageAt).getTime()
+          : 0;
+
+        const dateB = b.lastMessageAt
+          ? new Date(b.lastMessageAt).getTime()
+          : 0;
+
+        return dateB - dateA;
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.inboxSubscription?.unsubscribe();
+    this.inboxSubscription = null;
+
+    // Do not disconnect the shared WebSocket here.
+    // ChatTestComponent may be using the same connection.
+  }
+
+  searchQuery = signal('');
+
+  filteredConversations = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+
+    if (!query) {
+      return this.conversations();
+    }
+
+    return this.conversations().filter(conversation => {
+      const name = this.getConversationName(conversation).toLowerCase();
+
+      const preview = (
+        conversation.lastMessagePreview || ''
+      ).toLowerCase();
+
+      const title = (
+        conversation.title || ''
+      ).toLowerCase();
+
+      return (
+        name.includes(query) ||
+        preview.includes(query) ||
+        title.includes(query)
+      );
+    });
+  });
   async loadConversations(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set('');
@@ -121,9 +240,23 @@ export class ChatConversationListComponent implements OnInit {
       return conversation.title;
     }
 
-    return conversation.conversationType === 'DIRECT'
-      ? 'Direct Conversation'
-      : 'Group Conversation';
+    if (conversation.conversationType === 'DIRECT') {
+      return conversation.participantName?.trim()
+        || 'Unknown User';
+    }
+
+    return 'Group Conversation';
+  }
+
+  getConversationInitial(conversation: ChatConversation): string {
+    return this.getConversationName(conversation)
+      .charAt(0)
+      .toUpperCase();
+  }
+
+  getMessagePreview(conversation: ChatConversation): string {
+    return conversation.lastMessagePreview?.trim()
+      || 'No messages yet. Start a conversation!';
   }
 
   trackByConversation(

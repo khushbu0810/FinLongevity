@@ -51,28 +51,55 @@
     <section *ngIf="!loading() && conversations().length > 0" class="conversation-section">
 
         <div class="section-heading">
+
             <div>
                 <h3>Recent conversations</h3>
-                <p>{{ conversations().length }} conversations</p>
+                <p>{{ filteredConversations().length }} of
+                    {{ conversations().length }} conversations
+                </p>
             </div>
+
+            <div class="conversation-search">
+                <span class="search-icon">⌕</span>
+
+                <input type="text" placeholder="Search conversations..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+
+                <button *ngIf="searchQuery()" class="clear-search" (click)="searchQuery.set('')" type="button">
+                    ×
+                </button>
+            </div>
+
         </div>
 
         <div class="conversation-list">
 
             <article class="conversation-card"
-                *ngFor="let conversation of conversations(); trackBy: trackByConversation"
+                *ngFor="let conversation of filteredConversations(); trackBy: trackByConversation"
                 (click)="openConversation(conversation)">
 
+                <!-- Avatar -->
                 <div class="conversation-avatar" [class.group-avatar]="conversation.conversationType === 'GROUP'">
 
-                    {{ conversation.conversationType === 'GROUP' ? 'G' : 'D' }}
+                    <ng-container *ngIf="conversation.conversationType === 'DIRECT'; else groupIcon">
+                        {{ getConversationInitial(conversation) }}
+                    </ng-container>
+
+                    <ng-template #groupIcon>
+                        G
+                    </ng-template>
 
                 </div>
 
+                <!-- Conversation Details -->
                 <div class="conversation-details">
 
+                    <!-- Name and Timestamp -->
                     <div class="conversation-top">
-                        <h3>{{ getConversationName(conversation) }}</h3>
+
+                        <h3>
+                            {{ getConversationName(conversation) }}
+                        </h3>
 
                         <span class="conversation-time">
                             {{
@@ -80,23 +107,39 @@
                             | date:'short'
                             }}
                         </span>
+
                     </div>
 
+                    <!-- Last Message Preview -->
+                    <div class="conversation-preview">
+
+                        <p class="last-message" [class.no-message]="!conversation.lastMessagePreview">
+
+                            {{ getMessagePreview(conversation) }}
+
+                        </p>
+
+                        <!-- Unread Count -->
+                        <span *ngIf="conversation.unreadCount > 0" class="unread-badge">
+
+                            {{ conversation.unreadCount > 99
+                            ? '99+'
+                            : conversation.unreadCount }}
+
+                        </span>
+
+                    </div>
+
+                    <!-- Conversation Type -->
                     <div class="conversation-bottom">
+
                         <span class="conversation-type">
                             {{ conversation.conversationType === 'DIRECT'
                             ? 'Direct message'
                             : 'Group conversation' }}
                         </span>
 
-                        <span *ngIf="conversation.unreadCount > 0" class="unread-badge">
-                            {{ conversation.unreadCount }}
-                        </span>
                     </div>
-
-                    <small class="conversation-id">
-                        {{ conversation.conversationId }}
-                    </small>
 
                 </div>
 
@@ -106,6 +149,24 @@
 
         </div>
     </section>
+
+    <div *ngIf="!loading() && conversations().length > 0 && filteredConversations().length === 0"
+        class="no-search-results">
+
+        <div class="empty-icon">⌕</div>
+
+        <h3>No conversations found</h3>
+
+        <p>
+            We couldn't find any conversation matching
+            "{{ searchQuery() }}".
+        </p>
+
+        <button class="cancel-btn" (click)="searchQuery.set('')">
+            Clear Search
+        </button>
+
+    </div>
 
 </div>
 
@@ -119,7 +180,9 @@
             <div>
                 <span class="eyebrow">NEW CONVERSATION</span>
                 <h2>Start a chat</h2>
-                <p>Enter the user ID of the person you want to message.</p>
+                <p>
+                    Enter the user ID of the person you want to message.
+                </p>
             </div>
 
             <button class="close-btn" (click)="closeNewChat()" [disabled]="creatingConversation()">
@@ -146,6 +209,7 @@
         </div>
 
         <div class="modal-actions">
+
             <button class="cancel-btn" (click)="closeNewChat()" [disabled]="creatingConversation()">
                 Cancel
             </button>
@@ -153,9 +217,12 @@
             <button class="new-chat-btn" (click)="startConversation()"
                 [disabled]="creatingConversation() || !recipientUserId().trim()">
 
-                {{ creatingConversation() ? 'Starting...' : 'Start Conversation →' }}
+                {{ creatingConversation()
+                ? 'Starting...'
+                : 'Start Conversation →' }}
 
             </button>
+
         </div>
 
     </div>

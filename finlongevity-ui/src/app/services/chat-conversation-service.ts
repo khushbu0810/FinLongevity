@@ -9,8 +9,11 @@ export interface ChatConversation {
     conversationId: string;
     conversationType: 'DIRECT' | 'GROUP';
     title: string | null;
+    participantUserId: string | null;
+    participantName: string | null;
     createdAt: string;
     lastMessageAt: string | null;
+    lastMessagePreview: string | null;
     unreadCount: number;
 }
 
