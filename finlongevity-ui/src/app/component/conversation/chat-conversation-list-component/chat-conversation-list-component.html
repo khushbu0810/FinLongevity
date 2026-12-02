@@ -1,0 +1,162 @@
+<div class="conversation-page">
+
+    <!-- Header -->
+    <header class="conversation-header">
+        <div class="header-title">
+            <span class="eyebrow">FINLONGEVITY MESSAGING</span>
+            <h2>Messages</h2>
+            <p>Your conversations in FinLongevity</p>
+        </div>
+
+        <div class="header-actions">
+            <button class="refresh-btn" (click)="loadConversations()" [disabled]="loading()">
+                ↻ {{ loading() ? 'Loading...' : 'Refresh' }}
+            </button>
+
+            <button class="new-chat-btn" (click)="openNewChat()">
+                <span>＋</span> New Chat
+            </button>
+        </div>
+    </header>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage()" class="error-message">
+        {{ errorMessage() }}
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading()" class="status-message">
+        <span class="loader"></span>
+        Loading your conversations...
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading() && !errorMessage() && conversations().length === 0" class="empty-state">
+
+        <div class="empty-icon">💬</div>
+
+        <h3>Your conversations start here</h3>
+
+        <p>
+            Connect with other FinLongevity users through secure,
+            real-time messaging.
+        </p>
+
+        <button class="new-chat-btn" (click)="openNewChat()">
+            ＋ Start your first conversation
+        </button>
+    </div>
+
+    <!-- Conversation List -->
+    <section *ngIf="!loading() && conversations().length > 0" class="conversation-section">
+
+        <div class="section-heading">
+            <div>
+                <h3>Recent conversations</h3>
+                <p>{{ conversations().length }} conversations</p>
+            </div>
+        </div>
+
+        <div class="conversation-list">
+
+            <article class="conversation-card"
+                *ngFor="let conversation of conversations(); trackBy: trackByConversation"
+                (click)="openConversation(conversation)">
+
+                <div class="conversation-avatar" [class.group-avatar]="conversation.conversationType === 'GROUP'">
+
+                    {{ conversation.conversationType === 'GROUP' ? 'G' : 'D' }}
+
+                </div>
+
+                <div class="conversation-details">
+
+                    <div class="conversation-top">
+                        <h3>{{ getConversationName(conversation) }}</h3>
+
+                        <span class="conversation-time">
+                            {{
+                            (conversation.lastMessageAt || conversation.createdAt)
+                            | date:'short'
+                            }}
+                        </span>
+                    </div>
+
+                    <div class="conversation-bottom">
+                        <span class="conversation-type">
+                            {{ conversation.conversationType === 'DIRECT'
+                            ? 'Direct message'
+                            : 'Group conversation' }}
+                        </span>
+
+                        <span *ngIf="conversation.unreadCount > 0" class="unread-badge">
+                            {{ conversation.unreadCount }}
+                        </span>
+                    </div>
+
+                    <small class="conversation-id">
+                        {{ conversation.conversationId }}
+                    </small>
+
+                </div>
+
+                <span class="open-arrow">›</span>
+
+            </article>
+
+        </div>
+    </section>
+
+</div>
+
+
+<!-- New Chat Modal -->
+<div class="modal-overlay" *ngIf="showNewChat()" (click)="closeNewChat()">
+
+    <div class="new-chat-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow">NEW CONVERSATION</span>
+                <h2>Start a chat</h2>
+                <p>Enter the user ID of the person you want to message.</p>
+            </div>
+
+            <button class="close-btn" (click)="closeNewChat()" [disabled]="creatingConversation()">
+                ×
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <label for="recipientUserId">Recipient User ID</label>
+
+            <input id="recipientUserId" type="text" [ngModel]="recipientUserId()"
+                (ngModelChange)="recipientUserId.set($event)" placeholder="e.g. 15" (keyup.enter)="startConversation()"
+                [disabled]="creatingConversation()">
+
+            <small>
+                Use the recipient's identity user ID, not their profile UUID.
+            </small>
+
+            <div *ngIf="createError()" class="error-message modal-error">
+                {{ createError() }}
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+            <button class="cancel-btn" (click)="closeNewChat()" [disabled]="creatingConversation()">
+                Cancel
+            </button>
+
+            <button class="new-chat-btn" (click)="startConversation()"
+                [disabled]="creatingConversation() || !recipientUserId().trim()">
+
+                {{ creatingConversation() ? 'Starting...' : 'Start Conversation →' }}
+
+            </button>
+        </div>
+
+    </div>
+</div>

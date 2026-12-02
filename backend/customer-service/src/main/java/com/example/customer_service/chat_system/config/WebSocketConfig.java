@@ -1,6 +1,7 @@
 package com.example.customer_service.chat_system.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
@@ -21,12 +22,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final GatewayIdentityHandshakeInterceptor handshakeInterceptor;
     private final GatewayPrincipalHandshakeHandler handshakeHandler;
+    private final ChatSubscriptionAuthorizationInterceptor subscriptionAuthorizationInterceptor;
 
     public WebSocketConfig(
             GatewayIdentityHandshakeInterceptor handshakeInterceptor,
-            GatewayPrincipalHandshakeHandler handshakeHandler) {
+            GatewayPrincipalHandshakeHandler handshakeHandler, ChatSubscriptionAuthorizationInterceptor subscriptionAuthorizationInterceptor) {
         this.handshakeInterceptor = handshakeInterceptor;
         this.handshakeHandler = handshakeHandler;
+        this.subscriptionAuthorizationInterceptor = subscriptionAuthorizationInterceptor;
     }
 
     @Override
@@ -43,5 +46,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.enableSimpleBroker("/topic", "/queue");
         registry.setApplicationDestinationPrefixes("/app");
         registry.setUserDestinationPrefix("/user");
+    }
+
+    @Override
+    public void configureClientInboundChannel(
+            ChannelRegistration registration) {
+
+        registration.interceptors(
+                subscriptionAuthorizationInterceptor
+        );
     }
 }

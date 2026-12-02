@@ -4,7 +4,17 @@
         <h1>Good to see you, {{ firstName }}.</h1>
         <p class="muted">Here's an overview of where you stand today.</p>
     </div>
-    <button class="outline-btn" (click)="load()">↻ &nbsp; Refresh data</button>
+
+    <div class="dashboard-actions">
+        <a routerLink="/chat" class="chat-btn">
+            <span class="chat-icon">💬</span>
+            <span>Open Chat</span>
+        </a>
+
+        <button class="outline-btn" (click)="load()">
+            ↻ &nbsp; Refresh data
+        </button>
+    </div>
 </div>
 
 @if (error()) {
