@@ -21,6 +21,13 @@ export interface ChatConversation {
     onlineMemberCount: number;
 }
 
+export interface ChatGroupMember {
+    userId: string;
+    role: 'ADMIN' | 'MEMBER';
+    online: boolean;
+    joinedAt: string;
+}
+
 export interface CreateDirectConversationRequest {
     recipientUserId: string;
 }
@@ -96,6 +103,107 @@ export class ChatConversationService {
             this.http.post<CreateDirectConversationResponse>(
                 `${this.conversationsUrl}/group`,
                 request,
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Get active group members
+    async getGroupMembers(
+        conversationId: string
+    ): Promise<ChatGroupMember[]> {
+
+        return await firstValueFrom(
+            this.http.get<ChatGroupMember[]>(
+                `${this.conversationsUrl}/${conversationId}/members`,
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Add members to a group
+    async addGroupMembers(
+        conversationId: string,
+        memberUserIds: string[]
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.conversationsUrl}/${conversationId}/members`,
+                { memberUserIds },
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Remove a member
+    async removeGroupMember(
+        conversationId: string,
+        userId: string
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.delete<void>(
+                `${this.conversationsUrl}/${conversationId}/members/${encodeURIComponent(userId)}`,
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Leave a group
+    async leaveGroup(
+        conversationId: string
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.conversationsUrl}/${conversationId}/leave`,
+                {},
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Rename a group
+    async renameGroup(
+        conversationId: string,
+        title: string
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.patch<void>(
+                `${this.conversationsUrl}/${conversationId}/title`,
+                { title },
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Promote a member to admin
+    async promoteMemberToAdmin(
+        conversationId: string,
+        userId: string
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.conversationsUrl}/${conversationId}/members/${encodeURIComponent(userId)}/promote`,
+                {},
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    // Demote an admin to member
+    async demoteAdminToMember(
+        conversationId: string,
+        userId: string
+    ): Promise<void> {
+
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.conversationsUrl}/${conversationId}/members/${encodeURIComponent(userId)}/demote`,
+                {},
                 { headers: this.getHeaders() }
             )
         );

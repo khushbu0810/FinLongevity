@@ -11,7 +11,7 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { StompSubscription } from '@stomp/stompjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -20,6 +20,7 @@ import { firstValueFrom, Subscription } from 'rxjs';
 import { ChatWebSocketService } from '../../../services/chat-web-socket-service';
 import { AuthService } from '../../../services/auth-service';
 import { environment } from '../../../../environments/environment';
+import { ChatConversationService, ChatGroupMember } from '../../../services/chat-conversation-service';
 
 
 interface ChatMessageResponse {
@@ -123,15 +124,30 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   private receiptSubscription?: StompSubscription;
   private typingSubscription?: StompSubscription;
   private presenceSubscription?: StompSubscription;
-
   private routeSubscription?: Subscription;
+
+  // Group details panel
+  showGroupDetails = signal(false);
+  groupMembers = signal<ChatGroupMember[]>([]);
+  groupDetailsLoading = signal(false);
+  groupActionLoading = signal(false);
+  groupError = signal('');
+  groupSuccess = signal('');
+
+  isCurrentUserAdmin = signal(false);
+
+  // Form state
+  newMemberUserIds = '';
+  newGroupTitle = '';
 
   constructor(
     public chat: ChatWebSocketService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private http: HttpClient,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private conversationService: ChatConversationService,
+    private router: Router
   ) { }
 
 
@@ -155,6 +171,8 @@ export class ChatTestComponent implements OnInit, OnDestroy {
         void this.connect();
       });
   }
+
+
 
 
   // ==========================================
@@ -811,6 +829,262 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Open group details panel
+  async openGroupDetails(): Promise<void> {
+
+    if (!this.isGroupConversation()) {
+      return;
+    }
+
+    this.showGroupDetails.set(true);
+    this.newGroupTitle = this.otherParticipantName();
+
+    await this.loadGroupMembers();
+  }
+
+
+  // Close group details panel
+  closeGroupDetails(): void {
+    this.showGroupDetails.set(false);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+  }
+
+
+  // Load group members
+  async loadGroupMembers(): Promise<void> {
+
+    this.groupDetailsLoading.set(true);
+    this.groupError.set('');
+
+    try {
+
+      const members =
+        await this.conversationService.getGroupMembers(
+          this.conversationId
+        );
+
+      this.groupMembers.set(members);
+
+      this.isCurrentUserAdmin.set(
+        members.some(member =>
+          member.userId === this.currentUserId &&
+          member.role === 'ADMIN'
+        )
+      );
+
+      this.groupMemberCount.set(members.length);
+      this.groupOnlineMemberCount.set(
+        members.filter(member => member.online).length
+      );
+
+    } catch (error: any) {
+
+      console.error('Unable to load group members:', error);
+
+      this.groupError.set(
+        error?.error?.message ||
+        'Unable to load group members.'
+      );
+
+    } finally {
+
+      this.groupDetailsLoading.set(false);
+    }
+  }
+
+
+  private getGroupActionError(error: any, fallback: string): string {
+    return error?.error?.message ||
+      error?.message ||
+      fallback;
+  }
+
+  async addGroupMembers(): Promise<void> {
+
+    const userIds = [...new Set(
+      this.newMemberUserIds
+        .split(',')
+        .map(id => id.trim())
+        .filter(id => id.length > 0)
+    )];
+
+    if (userIds.length === 0) {
+      this.groupError.set('Enter at least one user ID.');
+      return;
+    }
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+
+    try {
+      await this.conversationService.addGroupMembers(
+        this.conversationId,
+        userIds
+      );
+
+      this.newMemberUserIds = '';
+      await this.loadGroupMembers();
+
+      this.groupSuccess.set('Members added successfully.');
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to add members.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
+
+  async removeGroupMember(userId: string): Promise<void> {
+
+    if (userId === this.currentUserId) {
+      this.groupError.set('Use Leave Group to leave this group.');
+      return;
+    }
+
+    if (!window.confirm(`Remove user ${userId} from this group?`)) {
+      return;
+    }
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+
+    try {
+      await this.conversationService.removeGroupMember(
+        this.conversationId,
+        userId
+      );
+
+      await this.loadGroupMembers();
+      this.groupSuccess.set('Member removed successfully.');
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to remove member.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
+
+  async promoteMember(userId: string): Promise<void> {
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+
+    try {
+      await this.conversationService.promoteMemberToAdmin(
+        this.conversationId,
+        userId
+      );
+
+      await this.loadGroupMembers();
+      this.groupSuccess.set('Member promoted to admin.');
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to promote member.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
+
+  async demoteMember(userId: string): Promise<void> {
+
+    if (!window.confirm(`Remove admin privileges from ${userId}?`)) {
+      return;
+    }
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+
+    try {
+      await this.conversationService.demoteAdminToMember(
+        this.conversationId,
+        userId
+      );
+
+      await this.loadGroupMembers();
+      this.groupSuccess.set('Admin privileges removed.');
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to demote admin.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
+
+  async renameGroup(): Promise<void> {
+
+    const title = this.newGroupTitle.trim();
+
+    if (!title) {
+      this.groupError.set('Group name cannot be empty.');
+      return;
+    }
+
+    if (title.length > 100) {
+      this.groupError.set('Group name cannot exceed 100 characters.');
+      return;
+    }
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+    this.groupSuccess.set('');
+
+    try {
+      await this.conversationService.renameGroup(
+        this.conversationId,
+        title
+      );
+
+      this.otherParticipantName.set(title);
+      this.groupSuccess.set('Group name updated successfully.');
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to rename group.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
+
+  async leaveGroup(): Promise<void> {
+
+    if (!window.confirm('Are you sure you want to leave this group?')) {
+      return;
+    }
+
+    this.groupActionLoading.set(true);
+    this.groupError.set('');
+
+    try {
+      await this.conversationService.leaveGroup(this.conversationId);
+
+      this.closeGroupDetails();
+
+      await this.chat.disconnect();
+
+      await this.router.navigate(['/chat']);
+
+    } catch (error: any) {
+      this.groupError.set(
+        this.getGroupActionError(error, 'Unable to leave group.')
+      );
+    } finally {
+      this.groupActionLoading.set(false);
+    }
+  }
 
   // ==========================================
   // Cleanup Conversation Subscriptions
@@ -831,6 +1105,12 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     this.isGroupConversation.set(false);
     this.groupMemberCount.set(0);
     this.groupOnlineMemberCount.set(0);
+
+    this.showGroupDetails.set(false);
+    this.groupMembers.set([]);
+    this.isCurrentUserAdmin.set(false);
+    this.groupError.set('');
+    this.groupSuccess.set('');
 
     if (this.typingStopTimer) {
       clearTimeout(this.typingStopTimer);

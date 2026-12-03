@@ -60,6 +60,11 @@
 
         </div>
 
+        <button *ngIf="isGroupConversation()" class="group-details-btn" type="button" (click)="openGroupDetails()">
+            <span class="material-symbols-outlined">group</span>
+            Group Details
+        </button>
+
         <!-- WebSocket Connection Status -->
         <div class="connection-status">
 
@@ -73,6 +78,176 @@
         </div>
 
     </header>
+
+
+    <!-- GROUP DETAILS PANEL -->
+    <div class="group-details-overlay" *ngIf="showGroupDetails()">
+
+        <div class="group-details-panel">
+
+            <div class="group-details-header">
+                <div>
+                    <span class="panel-eyebrow">GROUP MANAGEMENT</span>
+                    <h2>Group Details</h2>
+                    <p>Manage your group and its members</p>
+                </div>
+
+                <button type="button" class="panel-close-btn" (click)="closeGroupDetails()">
+                    &times;
+                </button>
+            </div>
+
+            <!-- GROUP INFORMATION -->
+            <section class="group-info-section">
+
+                <div class="group-info-avatar">
+                    <span class="material-symbols-outlined">groups</span>
+                </div>
+
+                <div class="group-info-content">
+                    <h3>{{ otherParticipantName() }}</h3>
+
+                    <p>
+                        {{ groupMemberCount() }} members
+                        <span class="online-indicator"></span>
+                        {{ groupOnlineMemberCount() }} online
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- RENAME GROUP: ADMIN ONLY -->
+            <section class="group-management-section" *ngIf="isCurrentUserAdmin()">
+
+                <label>Group name</label>
+
+                <div class="group-rename-form">
+                    <input type="text" [(ngModel)]="newGroupTitle" maxlength="100" placeholder="Enter group name">
+
+                    <button type="button" (click)="renameGroup()" [disabled]="groupActionLoading()">
+                        Save
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- ADD MEMBERS: ADMIN ONLY -->
+            <section class="group-management-section" *ngIf="isCurrentUserAdmin()">
+
+                <label>Add members</label>
+
+                <p class="section-description">
+                    Enter identity user IDs separated by commas.
+                </p>
+
+                <div class="group-add-member-form">
+                    <input type="text" [(ngModel)]="newMemberUserIds" placeholder="Example: 15, 16, 17">
+
+                    <button type="button" (click)="addGroupMembers()" [disabled]="groupActionLoading()">
+                        <span class="material-symbols-outlined">person_add</span>
+                        Add
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- MEMBER LIST -->
+            <section class="group-members-section">
+
+                <div class="members-heading">
+                    <h3>Members</h3>
+                    <span>{{ groupMembers().length }}</span>
+                </div>
+
+                <div *ngIf="groupDetailsLoading()" class="members-loading">
+                    Loading members...
+                </div>
+
+                <div *ngIf="!groupDetailsLoading() && groupMembers().length === 0" class="members-empty">
+                    No members found.
+                </div>
+
+                <div class="group-member-item" *ngFor="let member of groupMembers()">
+
+                    <div class="member-avatar">
+                        {{ member.userId.substring(0, 1) }}
+                    </div>
+
+                    <div class="member-details">
+                        <div class="member-name">
+                            {{ member.userId }}
+
+                            <span class="you-label" *ngIf="member.userId === currentUserId">
+                                You
+                            </span>
+                        </div>
+
+                        <div class="member-status">
+                            <span class="member-status-dot" [class.online]="member.online">
+                            </span>
+
+                            {{ member.online ? 'Online' : 'Offline' }}
+                        </div>
+                    </div>
+
+                    <div class="member-role">
+                        {{ member.role }}
+                    </div>
+
+                    <!-- ADMIN ACTIONS -->
+                    <div class="member-actions" *ngIf="isCurrentUserAdmin()
+                        && member.userId !== currentUserId">
+
+                        <button *ngIf="member.role === 'MEMBER'" type="button" title="Promote to admin"
+                            (click)="promoteMember(member.userId)" [disabled]="groupActionLoading()">
+                            <span class="material-symbols-outlined">
+                                admin_panel_settings
+                            </span>
+                        </button>
+
+                        <button *ngIf="member.role === 'ADMIN'" type="button" title="Demote admin"
+                            (click)="demoteMember(member.userId)" [disabled]="groupActionLoading()">
+                            <span class="material-symbols-outlined">
+                                person_remove
+                            </span>
+                        </button>
+
+                        <button type="button" class="remove-member-btn" title="Remove member"
+                            (click)="removeGroupMember(member.userId)" [disabled]="groupActionLoading()">
+                            <span class="material-symbols-outlined">
+                                delete
+                            </span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SUCCESS / ERROR -->
+            <div class="group-success-message" *ngIf="groupSuccess()">
+                {{ groupSuccess() }}
+            </div>
+
+            <div class="group-error-message" *ngIf="groupError()">
+                {{ groupError() }}
+            </div>
+
+            <!-- FOOTER -->
+            <div class="group-details-footer">
+
+                <button type="button" class="leave-group-btn" (click)="leaveGroup()" [disabled]="groupActionLoading()">
+                    <span class="material-symbols-outlined">logout</span>
+                    Leave Group
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+    <!-- END GROUP DETAILS PANEL -->
+
 
 
     <!-- Error Message -->
