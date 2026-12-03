@@ -4,13 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="implemented google auth 2.0 in backend and frontend">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="group chat management (add/remove members) - frontend">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/identity-service/src/main/java/com/example/identity_service/config/GatewayHeaderAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/identity-service/src/main/java/com/example/identity_service/config/GatewayHeaderAuthenticationFilter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/identity-service/src/main/java/com/example/identity_service/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/identity-service/src/main/java/com/example/identity_service/controller/AuthController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/identity-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/identity-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatGroupMemberResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatGroupMemberResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -94,7 +94,7 @@
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/25-websockets&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/projects/FinLongevity/backend/customer-service/src/main/java/com/example/customer_service/config&quot;,
@@ -130,7 +130,7 @@
       <command value="mvn clean install" />
     </option>
   </component>
-  <component name="RunManager" selected="Application.IdentityServiceApplication">
+  <component name="RunManager" selected="Application.CustomerServiceApplication">
     <configuration name="ApiGatewayApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.example.api_gateway.ApiGatewayApplication" />
       <module name="api-gateway" />
@@ -150,6 +150,19 @@
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="com.example.config_server.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CustomerServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.customer_service.CustomerServiceApplication" />
+      <module name="customer-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.customer_service.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -183,19 +196,6 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ProviderProductServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.provider_product_service.ProviderProductServiceApplication" />
-      <module name="provider-product-service" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.example.provider_product_service.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
@@ -203,19 +203,19 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.CustomerServiceApplication" />
       <item itemvalue="Application.ApiGatewayApplication" />
       <item itemvalue="Application.ConfigServerApplication" />
       <item itemvalue="Application.EurekaDiscoveryServerApplication" />
       <item itemvalue="Application.IdentityServiceApplication" />
-      <item itemvalue="Application.ProviderProductServiceApplication" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.CustomerServiceApplication" />
         <item itemvalue="Application.IdentityServiceApplication" />
-        <item itemvalue="Application.ApiGatewayApplication" />
         <item itemvalue="Application.ConfigServerApplication" />
         <item itemvalue="Application.EurekaDiscoveryServerApplication" />
-        <item itemvalue="Application.ProviderProductServiceApplication" />
+        <item itemvalue="Application.ApiGatewayApplication" />
       </list>
     </recent_temporary>
   </component>
@@ -434,7 +434,87 @@
       <option name="project" value="LOCAL" />
       <updated>1796106975199</updated>
     </task>
-    <option name="localTasksCounter" value="26" />
+    <task id="LOCAL-00026" summary="debugging google oAuth">
+      <option name="closed" value="true" />
+      <created>1796124839179</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1796124839179</updated>
+    </task>
+    <task id="LOCAL-00027" summary="backend websocket configuration done">
+      <option name="closed" value="true" />
+      <created>1796129432788</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1796129432788</updated>
+    </task>
+    <task id="LOCAL-00028" summary="backend + frontend chat system done">
+      <option name="closed" value="true" />
+      <created>1796226379806</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1796226379813</updated>
+    </task>
+    <task id="LOCAL-00029" summary="backend + frontend chat system last leg">
+      <option name="closed" value="true" />
+      <created>1796232613919</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1796232613919</updated>
+    </task>
+    <task id="LOCAL-00030" summary="backend + frontend chat system typing indictor + edit/delete message">
+      <option name="closed" value="true" />
+      <created>1796269770791</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1796269770791</updated>
+    </task>
+    <task id="LOCAL-00031" summary="issues fixes">
+      <option name="closed" value="true" />
+      <created>1796271952634</created>
+      <option name="number" value="00031" />
+      <option name="presentableId" value="LOCAL-00031" />
+      <option name="project" value="LOCAL" />
+      <updated>1796271952634</updated>
+    </task>
+    <task id="LOCAL-00032" summary="group chat backend implemented">
+      <option name="closed" value="true" />
+      <created>1796278069245</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1796278069245</updated>
+    </task>
+    <task id="LOCAL-00033" summary="group chat frontend implemented">
+      <option name="closed" value="true" />
+      <created>1796278816153</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1796278816153</updated>
+    </task>
+    <task id="LOCAL-00034" summary="group chat management (add/remove members) - backend">
+      <option name="closed" value="true" />
+      <created>1796279501331</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1796279501331</updated>
+    </task>
+    <task id="LOCAL-00035" summary="group chat management (add/remove members) - frontend">
+      <option name="closed" value="true" />
+      <created>1796280033176</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1796280033176</updated>
+    </task>
+    <option name="localTasksCounter" value="36" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -449,14 +529,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Eureka discovery server completed." />
-    <MESSAGE value="updated POM files for all services" />
-    <MESSAGE value="added configurations to start and also added basic identity service configs" />
-    <MESSAGE value="added health controller &amp; updated identity-yaml for DB url" />
-    <MESSAGE value="configured identity-service with apiGateway(Routes configuration)" />
-    <MESSAGE value="added user registration and login in identity service &amp; protected current-user endpoint" />
-    <MESSAGE value="removed identity-service level security and added security at API-GATEWAY level" />
-    <MESSAGE value="set up customer service on euraka client and also fetched db credentials using config server" />
     <MESSAGE value="added employment and income sources for customer" />
     <MESSAGE value="added nominees for customer" />
     <MESSAGE value="added household and add members in customer's household" />
@@ -472,6 +544,16 @@
     <MESSAGE value="updated README.md" />
     <MESSAGE value="implemented circuit breaker &amp; retries in financial engine for customer &amp; investment service" />
     <MESSAGE value="implemented google auth 2.0 in backend and frontend" />
-    <option name="LAST_COMMIT_MESSAGE" value="implemented google auth 2.0 in backend and frontend" />
+    <MESSAGE value="debugging google oAuth" />
+    <MESSAGE value="backend websocket configuration done" />
+    <MESSAGE value="backend + frontend chat system done" />
+    <MESSAGE value="backend + frontend chat system last leg" />
+    <MESSAGE value="backend + frontend chat system typing indictor + edit/delete message" />
+    <MESSAGE value="issues fixes" />
+    <MESSAGE value="group chat backend implemented" />
+    <MESSAGE value="group chat frontend implemented" />
+    <MESSAGE value="group chat management (add/remove members) - backend" />
+    <MESSAGE value="group chat management (add/remove members) - frontend" />
+    <option name="LAST_COMMIT_MESSAGE" value="group chat management (add/remove members) - frontend" />
   </component>
 </project>

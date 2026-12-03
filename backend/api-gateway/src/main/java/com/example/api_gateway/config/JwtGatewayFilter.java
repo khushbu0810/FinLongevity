@@ -1,5 +1,8 @@
+
 package com.example.api_gateway.config;
 
+import com.example.api_gateway.service.WebSocketTicketValidator;
+import com.example.api_gateway.service.WebSocketTicketValidator.WebSocketTicketPayload;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -15,9 +18,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
+import java.util.Optional;
 
 @Component
 public class JwtGatewayFilter implements GlobalFilter, Ordered {
@@ -26,27 +31,42 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
     private static final String LOGIN_PATH = "/api/identity/auth/login";
     private static final String IDENTITY_HEALTH_PATH = "/api/identity/health";
 
+    private static final String WEBSOCKET_PATH = "/api/customers/ws-chat";
+
+    private static final String USER_ID_HEADER = "X-Authenticated-User-Id";
+    private static final String EMAIL_HEADER = "X-Authenticated-User-Email";
+    private static final String ROLE_HEADER = "X-Authenticated-User-Role";
+
     private final SecretKey signingKey;
+    private final WebSocketTicketValidator ticketValidator;
 
     public JwtGatewayFilter(
-            @Value("${security.jwt.secret-base64}") String secretBase64
-    ) {
+            @Value("${security.jwt.secret-base64}") String secretBase64,
+            WebSocketTicketValidator ticketValidator) {
         this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretBase64));
+        this.ticketValidator = ticketValidator;
     }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
-        // Allow CORS preflight requests without JWT validation
+        // Allow CORS preflight requests.
         if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
             return chain.filter(exchange);
         }
 
+        // Special authentication for WebSocket handshake.
+        if (isWebSocketHandshake(exchange)) {
+            return authenticateWebSocket(exchange, chain);
+        }
+
+        // Existing public paths and non-API paths.
         if (isPublicPath(path) || !path.startsWith("/api/")) {
             return chain.filter(exchange);
         }
 
+        // Existing JWT authentication for normal API requests.
         String authorization = exchange.getRequest()
                 .getHeaders()
                 .getFirst(HttpHeaders.AUTHORIZATION);
@@ -79,18 +99,16 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
             String userId = userIdClaim.toString();
             String role = roleClaim.toString();
 
-            // Never trust identity headers supplied by the caller.
-            ServerHttpRequest authenticatedRequest = exchange.getRequest()
-                    .mutate()
-                    .headers(headers -> {
-                        headers.remove("X-Authenticated-User-Id");
-                        headers.remove("X-Authenticated-User-Email");
-                        headers.remove("X-Authenticated-User-Role");
-                        headers.set("X-Authenticated-User-Id", userId);
-                        headers.set("X-Authenticated-User-Email", email);
-                        headers.set("X-Authenticated-User-Role", role);
-                    })
-                    .build();
+            ServerHttpRequest authenticatedRequest =
+                    exchange.getRequest().mutate()
+                            .headers(headers -> {
+                                removeIdentityHeaders(headers);
+
+                                headers.set(USER_ID_HEADER, userId);
+                                headers.set(EMAIL_HEADER, email);
+                                headers.set(ROLE_HEADER, role);
+                            })
+                            .build();
 
             return chain.filter(exchange.mutate()
                     .request(authenticatedRequest)
@@ -99,6 +117,81 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
         } catch (JwtException | IllegalArgumentException exception) {
             return unauthorized(exchange);
         }
+    }
+
+    private boolean isWebSocketHandshake(ServerWebExchange exchange) {
+
+        String path = exchange.getRequest().getURI().getPath();
+
+        String upgrade = exchange.getRequest()
+                .getHeaders()
+                .getFirst(HttpHeaders.UPGRADE);
+
+        return WEBSOCKET_PATH.equals(path)
+                && exchange.getRequest().getMethod() == HttpMethod.GET
+                && upgrade != null
+                && "websocket".equalsIgnoreCase(upgrade);
+    }
+
+
+    private Mono<Void> authenticateWebSocket(
+            ServerWebExchange exchange,
+            GatewayFilterChain chain) {
+
+        String ticket = exchange.getRequest()
+                .getQueryParams()
+                .getFirst("ticket");
+
+        return ticketValidator.consumeTicket(ticket)
+                .map(Optional::of)
+                .defaultIfEmpty(Optional.empty())
+                .flatMap(optionalPayload -> {
+
+                    // Ticket missing, expired or already consumed.
+                    if (optionalPayload.isEmpty()) {
+                        return unauthorized(exchange);
+                    }
+
+                    WebSocketTicketPayload payload = optionalPayload.get();
+
+                    if (payload.userId() == null || payload.userId().isBlank()
+                            || payload.email() == null || payload.email().isBlank()
+                            || payload.role() == null || payload.role().isBlank()) {
+                        return unauthorized(exchange);
+                    }
+
+                    // Remove ticket from the forwarded URL.
+                    var cleanUri = UriComponentsBuilder
+                            .fromUri(exchange.getRequest().getURI())
+                            .replaceQueryParam("ticket")
+                            .build(true)
+                            .toUri();
+
+                    ServerHttpRequest authenticatedRequest =
+                            exchange.getRequest().mutate()
+                                    .uri(cleanUri)
+                                    .headers(headers -> {
+                                        removeIdentityHeaders(headers);
+
+                                        headers.set(USER_ID_HEADER, payload.userId());
+                                        headers.set(EMAIL_HEADER, payload.email());
+                                        headers.set(ROLE_HEADER, payload.role());
+                                    })
+                                    .build();
+
+                    return chain.filter(
+                            exchange.mutate()
+                                    .request(authenticatedRequest)
+                                    .build()
+                    );
+                });
+    }
+
+
+    private void removeIdentityHeaders(HttpHeaders headers) {
+        headers.remove(USER_ID_HEADER);
+        headers.remove(EMAIL_HEADER);
+        headers.remove(ROLE_HEADER);
     }
 
     private boolean isPublicPath(String path) {

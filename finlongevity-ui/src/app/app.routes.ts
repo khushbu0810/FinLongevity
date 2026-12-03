@@ -23,9 +23,12 @@ import { FinancialEngineComponent } from "./component/financial-engine-component
 import { InsuranceComponent } from "./component/insurance-component/insurance-component";
 import { GoalComponent } from "./component/goal-component/goal-component";
 import { OAuthCallback } from "./auth/google/oauth-callback/oauth-callback";
+import { ChatTestComponent } from "./component/chatTest/chat-test-component/chat-test-component";
+import { ChatConversationListComponent } from "./component/conversation/chat-conversation-list-component/chat-conversation-list-component";
 
 
 export const routes: Routes = [
+
     {
         path: 'oauth/callback',
         component: OAuthCallback
@@ -138,7 +141,15 @@ export const routes: Routes = [
                     title: 'Financial Engine',
                     description: 'Analyze financial health, track longevity scores and plan retirement projections.'
                 }
-            }
+            },
+            {
+                path: 'chat-test',
+                component: ChatTestComponent
+            },
+            {
+                path: 'chat',
+                component: ChatConversationListComponent
+            },
         ]
     },
     { path: '**', redirectTo: '' }
