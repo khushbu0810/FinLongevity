@@ -1,9 +1,6 @@
 package com.example.customer_service.chat_system.controller;
 
-import com.example.customer_service.chat_system.dto.ChatInboxEvent;
-import com.example.customer_service.chat_system.dto.ChatMessageReceiptResponse;
-import com.example.customer_service.chat_system.dto.ChatMessageResponse;
-import com.example.customer_service.chat_system.dto.SendChatMessageRequest;
+import com.example.customer_service.chat_system.dto.*;
 import com.example.customer_service.chat_system.model.ChatMessageReceipt;
 import com.example.customer_service.chat_system.service.ChatMessageService;
 import com.example.customer_service.config.GatewayUserPrincipal;
@@ -121,6 +118,101 @@ public class ChatMessagingController {
             messagingTemplate.convertAndSend(
                     "/topic/conversations/" + conversationId + "/receipts",
                     receipts
+            );
+        }
+    }
+
+    @MessageMapping("/chat/messages/{messageId}/edit")
+    public void editMessage(
+            @DestinationVariable UUID messageId,
+            @Payload @Valid EditChatMessageRequest request,
+            Principal principal
+    ) {
+        if (!(principal instanceof GatewayUserPrincipal user)) {
+            throw new IllegalStateException(
+                    "Authenticated WebSocket user not found"
+            );
+        }
+
+        ChatMessageResponse response = messageService.editMessage(
+                messageId,
+                user.userId(),
+                request.content()
+        );
+
+        // Notify everyone in the conversation.
+        messagingTemplate.convertAndSend(
+                "/topic/conversations/" + response.conversationId(),
+                response
+        );
+
+        // Update participants' inbox previews.
+        sendInboxUpdates(response);
+    }
+
+    @MessageMapping("/chat/messages/{messageId}/delete")
+    public void deleteMessage(
+            @DestinationVariable UUID messageId,
+            Principal principal
+    ) {
+        if (!(principal instanceof GatewayUserPrincipal user)) {
+            throw new IllegalStateException(
+                    "Authenticated WebSocket user not found"
+            );
+        }
+
+        ChatMessageResponse response = messageService.deleteMessage(
+                messageId,
+                user.userId()
+        );
+
+        // Notify everyone in the conversation.
+        messagingTemplate.convertAndSend(
+                "/topic/conversations/" + response.conversationId(),
+                response
+        );
+
+        // Update participants' inbox previews.
+        sendInboxUpdates(response);
+    }
+
+    @MessageMapping("/chat/{conversationId}/typing")
+    public void typing(
+            @DestinationVariable UUID conversationId,
+            @Payload ChatTypingEvent request,
+            Principal principal
+    ) {
+        if (!(principal instanceof GatewayUserPrincipal user)) {
+            throw new IllegalStateException(
+                    "Authenticated WebSocket user not found"
+            );
+        }
+
+        messageService.validateActiveParticipant(
+                conversationId,
+                user.userId()
+        );
+
+        ChatTypingEvent event = new ChatTypingEvent(
+                user.userId(),
+                request.typing()
+        );
+
+        messagingTemplate.convertAndSend(
+                "/topic/conversations/" + conversationId + "/typing",
+                event
+        );
+    }
+
+    private void sendInboxUpdates(ChatMessageResponse response) {
+        List<ChatInboxEvent> inboxEvents =
+                messageService.buildInboxEvents(response);
+
+        for (ChatInboxEvent event : inboxEvents) {
+            messagingTemplate.convertAndSendToUser(
+                    event.recipientUserId(),
+                    "/queue/chat/inbox",
+                    event
             );
         }
     }

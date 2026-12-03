@@ -47,12 +47,16 @@ interface ChatMessagePageResponse {
   size: number;
 }
 
+interface ChatTypingEvent {
+  userId: string;
+  typing: boolean;
+}
 
 @Component({
   selector: 'app-chat-test',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  template: './chat-test-component.html',
+  templateUrl: './chat-test-component.html',
   styleUrl: './chat-test-component.css'
 })
 
@@ -76,6 +80,17 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   historyLoading = signal(false);
 
   errorMessage = '';
+
+  editingMessageId = signal<string | null>(null);
+  editContent = '';
+
+  typingUserId = signal<string | null>(null);
+
+  private typingSubscription?: StompSubscription;
+  private typingStopTimer?: ReturnType<typeof setTimeout>;
+  private typingClearTimer?: ReturnType<typeof setTimeout>;
+
+  private isTyping = false;
 
   private readonly apiUrl = environment.apiUrl;
 
@@ -116,7 +131,6 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   // ==========================================
 
   ngOnInit(): void {
-
     this.routeSubscription =
       this.route.queryParamMap.subscribe(params => {
 
@@ -128,12 +142,10 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
         this.conversationId = id;
 
-        if (!this.chat.connected() && !this.chat.connecting()) {
-          void this.connect();
-        }
-
+        // Always initialize the conversation.
+        // ChatWebSocketService.connect() safely reuses an existing connection.
+        void this.connect();
       });
-
   }
 
 
@@ -144,6 +156,12 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   async connect(): Promise<void> {
 
     this.errorMessage = '';
+
+    this.messageSubscription?.unsubscribe();
+    this.receiptSubscription?.unsubscribe();
+
+    this.messageSubscription = undefined;
+    this.receiptSubscription = undefined;
 
     this.receivedMessages.set([]);
 
@@ -251,6 +269,8 @@ export class ChatTestComponent implements OnInit, OnDestroy {
       );
 
 
+
+
       // ======================================
       // Load Previous Messages
       // ======================================
@@ -350,23 +370,27 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private addMessage(message: ChatMessageResponse): void {
-
     this.receivedMessages.update(existing => {
+      const index = existing.findIndex(
+        item => item.messageId === message.messageId
+      );
 
-      if (existing.some(item => item.messageId === message.messageId)) {
-        return existing;
+      // Update an existing message (edit/delete event).
+      if (index >= 0) {
+        const updated = [...existing];
+        updated[index] = message;
+        return updated;
       }
 
+      // Add a new message.
       return [...existing, message].sort(
         (a, b) =>
           new Date(a.createdAt).getTime() -
           new Date(b.createdAt).getTime()
       );
-
     });
 
     this.scrollToBottom();
-
   }
 
 
@@ -516,6 +540,58 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
   }
 
+  startEdit(item: ChatMessageResponse): void {
+    if (!this.isMyMessage(item) || item.deleted) {
+      return;
+    }
+
+    this.editingMessageId.set(item.messageId);
+    this.editContent = item.content;
+  }
+
+  cancelEdit(): void {
+    this.editingMessageId.set(null);
+    this.editContent = '';
+  }
+
+  saveEdit(): void {
+    const messageId = this.editingMessageId();
+    const content = this.editContent.trim();
+
+    if (!messageId || !content || !this.chat.connected()) {
+      return;
+    }
+
+    this.chat.publish(
+      `/app/chat/messages/${messageId}/edit`,
+      { content }
+    );
+
+    this.cancelEdit();
+  }
+
+  deleteMessage(item: ChatMessageResponse): void {
+    if (
+      !this.isMyMessage(item) ||
+      item.deleted ||
+      !this.chat.connected()
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this message?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.chat.publish(
+      `/app/chat/messages/${item.messageId}/delete`,
+      {}
+    );
+  }
 
   // ==========================================
   // Disconnect

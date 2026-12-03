@@ -71,7 +71,7 @@ public class ChatMessageService {
         }
 
         return messageRepository
-                .findByConversationIdAndDeletedAtIsNullOrderByCreatedAtDesc(
+                .findByConversationIdOrderByCreatedAtDesc(
                         conversationId,
                         PageRequest.of(
                                 page,
@@ -285,5 +285,130 @@ public class ChatMessageService {
                         receipt.getReadAt()
                 ))
                 .toList();
+    }
+
+    @Transactional
+    public ChatMessageResponse editMessage(
+            UUID messageId,
+            String userId,
+            String newContent
+    ) {
+        ChatMessage message = getMessageForModification(messageId, userId);
+
+        if (message.getDeletedAt() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Deleted messages cannot be edited"
+            );
+        }
+
+        if (newContent == null || newContent.isBlank()
+                || newContent.length() > 5000) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Message content must contain 1 to 5000 characters"
+            );
+        }
+
+        message.editContent(newContent.trim());
+
+        ChatMessage saved = messageRepository.save(message);
+
+        return new ChatMessageResponse(
+                saved.getId(),
+                saved.getConversation().getId(),
+                saved.getSenderId(),
+                saved.getContent(),
+                saved.getMessageType(),
+                saved.getCreatedAt(),
+                saved.getEditedAt(),
+                false
+        );
+    }
+
+    @Transactional
+    public ChatMessageResponse deleteMessage(
+            UUID messageId,
+            String userId
+    ) {
+        ChatMessage message = getMessageForModification(messageId, userId);
+
+        if (message.getDeletedAt() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Message is already deleted"
+            );
+        }
+
+        message.softDelete();
+
+        ChatMessage saved = messageRepository.save(message);
+
+        return new ChatMessageResponse(
+                saved.getId(),
+                saved.getConversation().getId(),
+                saved.getSenderId(),
+                "This message was deleted",
+                saved.getMessageType(),
+                saved.getCreatedAt(),
+                saved.getEditedAt(),
+                true
+        );
+    }
+
+    private ChatMessage getMessageForModification(
+            UUID messageId,
+            String userId
+    ) {
+        ChatMessage message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Message not found"
+                ));
+
+        UUID conversationId = message.getConversation().getId();
+
+        boolean isParticipant =
+                participantRepository
+                        .existsByConversationIdAndCustomerIdAndActiveTrue(
+                                conversationId,
+                                userId
+                        );
+
+        if (!isParticipant) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not an active participant in this conversation"
+            );
+        }
+
+        if (!message.getSenderId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only modify your own messages"
+            );
+        }
+
+        return message;
+    }
+
+    @Transactional(readOnly = true)
+    public void validateActiveParticipant(
+            UUID conversationId,
+            String userId
+    ) {
+        boolean isParticipant =
+                participantRepository
+                        .existsByConversationIdAndCustomerIdAndActiveTrue(
+                                conversationId,
+                                userId
+                        );
+
+        if (!isParticipant) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not an active participant in this conversation"
+            );
+        }
     }
 }

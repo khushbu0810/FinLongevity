@@ -36,4 +36,9 @@ public interface ChatMessageRepository
     List<ChatMessage> findLatestMessagesByConversationIds(
             @Param("conversationIds") Collection<UUID> conversationIds
     );
+
+    Page<ChatMessage> findByConversationIdOrderByCreatedAtDesc(
+            UUID conversationId,
+            Pageable pageable
+    );
 }

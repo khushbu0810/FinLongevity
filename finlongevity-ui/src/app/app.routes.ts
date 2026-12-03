@@ -28,14 +28,7 @@ import { ChatConversationListComponent } from "./component/conversation/chat-con
 
 
 export const routes: Routes = [
-    {
-        path: 'chat-test',
-        component: ChatTestComponent
-    },
-    {
-        path: 'chat',
-        component: ChatConversationListComponent
-    },
+
     {
         path: 'oauth/callback',
         component: OAuthCallback
@@ -148,7 +141,15 @@ export const routes: Routes = [
                     title: 'Financial Engine',
                     description: 'Analyze financial health, track longevity scores and plan retirement projections.'
                 }
-            }
+            },
+            {
+                path: 'chat-test',
+                component: ChatTestComponent
+            },
+            {
+                path: 'chat',
+                component: ChatConversationListComponent
+            },
         ]
     },
     { path: '**', redirectTo: '' }
