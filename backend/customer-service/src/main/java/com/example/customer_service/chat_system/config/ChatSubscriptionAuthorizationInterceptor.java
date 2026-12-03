@@ -24,7 +24,7 @@ public class ChatSubscriptionAuthorizationInterceptor
 
     private static final Pattern CONVERSATION_DESTINATION =
             Pattern.compile(
-                    "^/topic/conversations/([0-9a-fA-F-]{36})(/receipts)?$"
+                    "^/topic/conversations/([0-9a-fA-F-]{36})(?:/(receipts|typing))?$"
             );
 
     private final ChatParticipantRepository participantRepository;

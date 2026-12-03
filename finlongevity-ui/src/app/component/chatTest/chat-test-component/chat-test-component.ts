@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnDestroy,
   OnInit,
+  NgZone,
   signal,
   ViewChild
 } from '@angular/core';
@@ -52,6 +53,20 @@ interface ChatTypingEvent {
   typing: boolean;
 }
 
+interface ChatPresenceEvent {
+  userId: string;
+  online: boolean;
+  timestamp: string;
+}
+
+interface ChatConversationListItem {
+  conversationId: string;
+  participantUserId: string | null;
+  participantName: string | null;
+  participantOnline: boolean;
+}
+
+
 @Component({
   selector: 'app-chat-test',
   standalone: true,
@@ -59,24 +74,14 @@ interface ChatTypingEvent {
   templateUrl: './chat-test-component.html',
   styleUrl: './chat-test-component.css'
 })
-
-
 export class ChatTestComponent implements OnInit, OnDestroy {
 
-  // ==========================================
-  // Component State
-  // ==========================================
-
   conversationId = '';
-
   message = '';
-
   currentUserId = '';
 
   receivedMessages = signal<ChatMessageResponse[]>([]);
-
   receipts = signal<ChatMessageReceiptResponse[]>([]);
-
   historyLoading = signal(false);
 
   errorMessage = '';
@@ -84,45 +89,37 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   editingMessageId = signal<string | null>(null);
   editContent = '';
 
+  // Typing indicator
   typingUserId = signal<string | null>(null);
 
-  private typingSubscription?: StompSubscription;
+  private isTyping = false;
   private typingStopTimer?: ReturnType<typeof setTimeout>;
   private typingClearTimer?: ReturnType<typeof setTimeout>;
 
-  private isTyping = false;
+  // Online/offline presence
+  otherParticipantUserId = signal<string | null>(null);
+  otherParticipantName = signal<string>('Conversation');
+  otherParticipantOnline = signal(false);
 
   private readonly apiUrl = environment.apiUrl;
-
-
-  // ==========================================
-  // View Reference
-  // ==========================================
 
   @ViewChild('messagesContainer')
   private messagesContainer?: ElementRef<HTMLDivElement>;
 
-
-  // ==========================================
-  // Subscriptions
-  // ==========================================
-
+  // WebSocket subscriptions
   private messageSubscription?: StompSubscription;
-
   private receiptSubscription?: StompSubscription;
+  private typingSubscription?: StompSubscription;
+  private presenceSubscription?: StompSubscription;
 
   private routeSubscription?: Subscription;
-
-
-  // ==========================================
-  // Constructor
-  // ==========================================
 
   constructor(
     public chat: ChatWebSocketService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private http: HttpClient
+    private http: HttpClient,
+    private ngZone: NgZone
   ) { }
 
 
@@ -131,6 +128,7 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   // ==========================================
 
   ngOnInit(): void {
+
     this.routeSubscription =
       this.route.queryParamMap.subscribe(params => {
 
@@ -142,8 +140,6 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
         this.conversationId = id;
 
-        // Always initialize the conversation.
-        // ChatWebSocketService.connect() safely reuses an existing connection.
         void this.connect();
       });
   }
@@ -157,15 +153,15 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
     this.errorMessage = '';
 
-    this.messageSubscription?.unsubscribe();
-    this.receiptSubscription?.unsubscribe();
-
-    this.messageSubscription = undefined;
-    this.receiptSubscription = undefined;
+    this.cleanupConversationSubscriptions();
 
     this.receivedMessages.set([]);
-
     this.receipts.set([]);
+    this.typingUserId.set(null);
+
+    this.otherParticipantUserId.set(null);
+    this.otherParticipantName.set('Conversation');
+    this.otherParticipantOnline.set(false);
 
     const id = this.conversationId.trim();
 
@@ -184,9 +180,10 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
       this.currentUserId = String(currentUser.id);
 
-      // Establish WebSocket connection.
       await this.chat.connect();
 
+      // Load the other participant and their initial presence.
+      await this.loadConversationPresence(id);
 
       // ======================================
       // Subscribe to Messages
@@ -196,43 +193,30 @@ export class ChatTestComponent implements OnInit, OnDestroy {
         `/topic/conversations/${id}`,
         response => {
 
-          try {
+          this.ngZone.run(() => {
 
-            const received =
-              JSON.parse(response.body) as ChatMessageResponse;
+            try {
 
-            this.addMessage(received);
+              const received =
+                JSON.parse(response.body) as ChatMessageResponse;
 
-            console.log('New message received:', received);
+              this.addMessage(received);
 
+              if (received.senderId !== this.currentUserId) {
 
-            // Acknowledge delivery only for messages
-            // received from another participant.
+                this.chat.publish(
+                  `/app/chat/messages/${received.messageId}/delivered`,
+                  {}
+                );
+              }
 
-            if (received.senderId !== this.currentUserId) {
+              this.publishReadEvent(id);
 
-              this.chat.publish(
-                `/app/chat/messages/${received.messageId}/delivered`,
-                {}
-              );
-
-              console.log(
-                'Delivery acknowledgement sent:',
-                received.messageId
-              );
-
+            } catch (error) {
+              console.error('Message processing failed:', error);
             }
 
-
-            // Mark conversation messages as read.
-            this.publishReadEvent(id);
-
-          } catch (error) {
-
-            console.error('Message processing failed:', error);
-
-          }
-
+          });
         }
       );
 
@@ -245,30 +229,79 @@ export class ChatTestComponent implements OnInit, OnDestroy {
         `/topic/conversations/${id}/receipts`,
         response => {
 
-          try {
+          this.ngZone.run(() => {
 
-            const parsed = JSON.parse(response.body) as
-              ChatMessageReceiptResponse |
-              ChatMessageReceiptResponse[];
+            try {
 
-            const updates = Array.isArray(parsed)
-              ? parsed
-              : [parsed];
+              const parsed = JSON.parse(response.body) as
+                ChatMessageReceiptResponse |
+                ChatMessageReceiptResponse[];
 
-            this.updateReceipts(updates);
+              const updates = Array.isArray(parsed)
+                ? parsed
+                : [parsed];
 
-            console.log('Receipt updates received:', updates);
+              this.updateReceipts(updates);
 
-          } catch (error) {
+            } catch (error) {
+              console.error('Receipt processing failed:', error);
+            }
 
-            console.error('Receipt processing failed:', error);
-
-          }
-
+          });
         }
       );
 
 
+      // ======================================
+      // Subscribe to Typing Events
+      // ======================================
+
+      this.typingSubscription = this.chat.subscribe(
+        `/topic/conversations/${id}/typing`,
+        response => {
+
+          this.ngZone.run(() => {
+
+            try {
+
+              const event =
+                JSON.parse(response.body) as ChatTypingEvent;
+
+              this.handleTypingEvent(event);
+
+            } catch (error) {
+              console.error('Typing event processing failed:', error);
+            }
+
+          });
+        }
+      );
+
+
+      // ======================================
+      // Subscribe to Presence Events
+      // ======================================
+
+      this.presenceSubscription = this.chat.subscribe(
+        '/user/queue/chat/presence',
+        response => {
+
+          this.ngZone.run(() => {
+
+            try {
+
+              const event =
+                JSON.parse(response.body) as ChatPresenceEvent;
+
+              this.handlePresenceEvent(event);
+
+            } catch (error) {
+              console.error('Presence event processing failed:', error);
+            }
+
+          });
+        }
+      );
 
 
       // ======================================
@@ -277,7 +310,6 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
       await this.loadMessageHistory(id);
 
-      // Mark existing unread messages as read.
       this.publishReadEvent(id);
 
       console.log('Subscribed to conversation:', id);
@@ -290,9 +322,81 @@ export class ChatTestComponent implements OnInit, OnDestroy {
           : 'Unable to connect to chat.';
 
       console.error('Chat connection error:', error);
+    }
+  }
 
+
+  // ==========================================
+  // Initial Conversation Presence
+  // ==========================================
+
+  private async loadConversationPresence(
+    conversationId: string
+  ): Promise<void> {
+
+    const token = this.authService.getToken();
+
+    if (!token) {
+      return;
     }
 
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    try {
+
+      const conversations = await firstValueFrom(
+        this.http.get<ChatConversationListItem[]>(
+          `${this.apiUrl}/api/customers/chat/conversations`,
+          { headers }
+        )
+      );
+
+      const conversation = conversations.find(
+        item => item.conversationId === conversationId
+      );
+
+      if (!conversation) {
+        return;
+      }
+
+      this.otherParticipantUserId.set(
+        conversation.participantUserId
+      );
+
+      this.otherParticipantName.set(
+        conversation.participantName?.trim() || 'Conversation'
+      );
+
+      this.otherParticipantOnline.set(
+        conversation.participantOnline
+      );
+
+    } catch (error) {
+
+      console.error('Unable to load conversation presence:', error);
+    }
+  }
+
+
+  // ==========================================
+  // Handle Real-Time Presence Events
+  // ==========================================
+
+  private handlePresenceEvent(event: ChatPresenceEvent): void {
+
+    // Ignore our own presence events.
+    if (event.userId === this.currentUserId) {
+      return;
+    }
+
+    // Only update the participant in this direct conversation.
+    if (event.userId !== this.otherParticipantUserId()) {
+      return;
+    }
+
+    this.otherParticipantOnline.set(event.online);
   }
 
 
@@ -332,15 +436,7 @@ export class ChatTestComponent implements OnInit, OnDestroy {
           ? response
           : response.content ?? [];
 
-
-      // Backend returns newest messages first.
-      // Reverse them for chronological display.
-
       const chronologicalMessages = [...history].reverse();
-
-
-      // Merge REST history with WebSocket messages.
-      // This prevents duplicate messages.
 
       for (const item of chronologicalMessages) {
         this.addMessage(item);
@@ -359,35 +455,37 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     } finally {
 
       this.historyLoading.set(false);
-
     }
-
   }
 
 
   // ==========================================
-  // Add Message Without Duplicates
+  // Add / Update Message Without Duplicates
   // ==========================================
 
   private addMessage(message: ChatMessageResponse): void {
+
     this.receivedMessages.update(existing => {
+
       const index = existing.findIndex(
         item => item.messageId === message.messageId
       );
 
-      // Update an existing message (edit/delete event).
       if (index >= 0) {
+
         const updated = [...existing];
+
         updated[index] = message;
+
         return updated;
       }
 
-      // Add a new message.
       return [...existing, message].sort(
         (a, b) =>
           new Date(a.createdAt).getTime() -
           new Date(b.createdAt).getTime()
       );
+
     });
 
     this.scrollToBottom();
@@ -410,11 +508,8 @@ export class ChatTestComponent implements OnInit, OnDestroy {
           top: element.scrollHeight,
           behavior: 'smooth'
         });
-
       }
-
     });
-
   }
 
 
@@ -439,21 +534,14 @@ export class ChatTestComponent implements OnInit, OnDestroy {
         );
 
         if (index >= 0) {
-
           updated[index] = receipt;
-
         } else {
-
           updated.push(receipt);
-
         }
-
       }
 
       return updated;
-
     });
-
   }
 
 
@@ -464,7 +552,6 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   isMyMessage(message: ChatMessageResponse): boolean {
 
     return message.senderId === this.currentUserId;
-
   }
 
 
@@ -491,7 +578,6 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     }
 
     return 'sent';
-
   }
 
 
@@ -505,12 +591,85 @@ export class ChatTestComponent implements OnInit, OnDestroy {
       `/app/chat/${conversationId}/read`,
       {}
     );
+  }
 
-    console.log(
-      'Read event sent for conversation:',
-      conversationId
-    );
 
+  // ==========================================
+  // Typing Indicator
+  // ==========================================
+
+  onMessageInput(): void {
+
+    if (!this.chat.connected() || !this.conversationId) {
+      return;
+    }
+
+    if (!this.isTyping) {
+
+      this.isTyping = true;
+
+      this.chat.publish(
+        `/app/chat/${this.conversationId}/typing`,
+        { typing: true }
+      );
+    }
+
+    if (this.typingStopTimer) {
+      clearTimeout(this.typingStopTimer);
+    }
+
+    this.typingStopTimer = setTimeout(() => {
+      this.stopTyping();
+    }, 1500);
+  }
+
+
+  private stopTyping(): void {
+
+    if (this.typingStopTimer) {
+      clearTimeout(this.typingStopTimer);
+      this.typingStopTimer = undefined;
+    }
+
+    if (!this.isTyping) {
+      return;
+    }
+
+    this.isTyping = false;
+
+    if (this.chat.connected() && this.conversationId) {
+
+      this.chat.publish(
+        `/app/chat/${this.conversationId}/typing`,
+        { typing: false }
+      );
+    }
+  }
+
+
+  private handleTypingEvent(event: ChatTypingEvent): void {
+
+    if (event.userId === this.currentUserId) {
+      return;
+    }
+
+    if (this.typingClearTimer) {
+      clearTimeout(this.typingClearTimer);
+      this.typingClearTimer = undefined;
+    }
+
+    if (event.typing) {
+
+      this.typingUserId.set(event.userId);
+
+      this.typingClearTimer = setTimeout(() => {
+        this.typingUserId.set(null);
+      }, 2500);
+
+    } else {
+
+      this.typingUserId.set(null);
+    }
   }
 
 
@@ -521,12 +680,13 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   sendMessage(): void {
 
     const content = this.message.trim();
-
     const id = this.conversationId.trim();
 
     if (!content || !id || !this.chat.connected()) {
       return;
     }
+
+    this.stopTyping();
 
     this.chat.publish(
       `/app/chat/${id}/send`,
@@ -537,24 +697,35 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     );
 
     this.message = '';
-
   }
 
+
+  // ==========================================
+  // Edit Message
+  // ==========================================
+
   startEdit(item: ChatMessageResponse): void {
+
     if (!this.isMyMessage(item) || item.deleted) {
       return;
     }
 
     this.editingMessageId.set(item.messageId);
+
     this.editContent = item.content;
   }
 
+
   cancelEdit(): void {
+
     this.editingMessageId.set(null);
+
     this.editContent = '';
   }
 
+
   saveEdit(): void {
+
     const messageId = this.editingMessageId();
     const content = this.editContent.trim();
 
@@ -570,7 +741,13 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     this.cancelEdit();
   }
 
+
+  // ==========================================
+  // Delete Message
+  // ==========================================
+
   deleteMessage(item: ChatMessageResponse): void {
+
     if (
       !this.isMyMessage(item) ||
       item.deleted ||
@@ -593,22 +770,49 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     );
   }
 
+
+  // ==========================================
+  // Cleanup Conversation Subscriptions
+  // ==========================================
+
+  private cleanupConversationSubscriptions(): void {
+
+    this.messageSubscription?.unsubscribe();
+    this.receiptSubscription?.unsubscribe();
+    this.typingSubscription?.unsubscribe();
+    this.presenceSubscription?.unsubscribe();
+
+    this.messageSubscription = undefined;
+    this.receiptSubscription = undefined;
+    this.typingSubscription = undefined;
+    this.presenceSubscription = undefined;
+
+    if (this.typingStopTimer) {
+      clearTimeout(this.typingStopTimer);
+      this.typingStopTimer = undefined;
+    }
+
+    if (this.typingClearTimer) {
+      clearTimeout(this.typingClearTimer);
+      this.typingClearTimer = undefined;
+    }
+
+    this.isTyping = false;
+    this.typingUserId.set(null);
+  }
+
+
   // ==========================================
   // Disconnect
   // ==========================================
 
   async disconnect(): Promise<void> {
 
-    this.messageSubscription?.unsubscribe();
+    this.stopTyping();
 
-    this.receiptSubscription?.unsubscribe();
-
-    this.messageSubscription = undefined;
-
-    this.receiptSubscription = undefined;
+    this.cleanupConversationSubscriptions();
 
     await this.chat.disconnect();
-
   }
 
 
@@ -620,12 +824,11 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
     this.routeSubscription?.unsubscribe();
 
-    this.messageSubscription?.unsubscribe();
+    this.stopTyping();
 
-    this.receiptSubscription?.unsubscribe();
+    this.cleanupConversationSubscriptions();
 
     void this.chat.disconnect();
-
   }
 
 }

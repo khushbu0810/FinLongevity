@@ -32,19 +32,21 @@ public class ChatConversationService {
     private final ChatMessageReceiptRepository receiptRepository;
     private final CustomerProfileRepository customerProfileRepository;
     private final ChatMessageRepository chatMessageRepository;
+    private final ChatPresenceService chatPresenceService;
 
     public ChatConversationService(
             ChatConversationRepository conversationRepository,
             ChatParticipantRepository participantRepository,
             ChatMessageReceiptRepository receiptRepository,
             CustomerProfileRepository customerProfileRepository,
-            ChatMessageRepository chatMessageRepository
+            ChatMessageRepository chatMessageRepository, ChatPresenceService chatPresenceService
     ) {
         this.conversationRepository = conversationRepository;
         this.participantRepository = participantRepository;
         this.receiptRepository = receiptRepository;
         this.customerProfileRepository = customerProfileRepository;
         this.chatMessageRepository = chatMessageRepository;
+        this.chatPresenceService = chatPresenceService;
     }
 
     @Transactional
@@ -187,6 +189,10 @@ public class ChatConversationService {
                         }
                     }
 
+                    boolean participantOnline =
+                            participantUserId != null
+                                    && chatPresenceService.isOnline(participantUserId);
+
                     // Get the latest message preview.
                     ChatMessage latestMessage =
                             latestMessagesByConversationId.get(conversation.getId());
@@ -210,6 +216,7 @@ public class ChatConversationService {
                             conversation.getTitle(),
                             participantUserId,
                             participantName,
+                            participantOnline,
                             conversation.getCreatedAt(),
                             conversation.getLastMessageAt(),
                             lastMessagePreview,

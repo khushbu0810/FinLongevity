@@ -15,6 +15,7 @@ export interface ChatConversation {
     lastMessageAt: string | null;
     lastMessagePreview: string | null;
     unreadCount: number;
+    participantOnline: boolean;
 }
 
 export interface CreateDirectConversationRequest {

@@ -1,7 +1,7 @@
 
 package com.example.customer_service.chat_system.service;
 
-import com.example.customer_service.chat_system.dto.ChatInboxEvent;
+import com.example.customer_service.chat_system.events.ChatInboxEvent;
 import com.example.customer_service.chat_system.dto.ChatMessageReceiptResponse;
 import com.example.customer_service.chat_system.dto.ChatMessageResponse;
 import com.example.customer_service.chat_system.model.*;
@@ -79,16 +79,20 @@ public class ChatMessageService {
                                 Sort.by(Sort.Direction.DESC, "createdAt")
                         )
                 )
-                .map(message -> new ChatMessageResponse(
-                        message.getId(),
-                        conversationId,
-                        message.getSenderId(),
-                        message.getContent(),
-                        message.getMessageType(),
-                        message.getCreatedAt(),
-                        message.getEditedAt(),
-                        message.getDeletedAt() != null
-                ));
+                .map(message -> {
+                    boolean deleted = message.getDeletedAt() != null;
+
+                    return new ChatMessageResponse(
+                            message.getId(),
+                            conversationId,
+                            message.getSenderId(),
+                            deleted ? "This message was deleted" : message.getContent(),
+                            message.getMessageType(),
+                            message.getCreatedAt(),
+                            message.getEditedAt(),
+                            deleted
+                    );
+                });
     }
 
     @Transactional

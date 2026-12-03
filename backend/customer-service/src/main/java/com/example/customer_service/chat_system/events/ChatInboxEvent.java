@@ -1,4 +1,4 @@
-package com.example.customer_service.chat_system.dto;
+package com.example.customer_service.chat_system.events;
 
 import com.example.customer_service.chat_system.model.MessageType;
 

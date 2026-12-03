@@ -1,4 +1,13 @@
-import { Component, computed, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
+
+import {
+  Component,
+  computed,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  signal
+} from '@angular/core';
+
 import { Router } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +16,7 @@ import {
   ChatConversation,
   ChatConversationService
 } from '../../../services/chat-conversation-service';
+
 import { ChatWebSocketService } from '../../../services/chat-web-socket-service';
 import { StompSubscription } from '@stomp/stompjs';
 
@@ -20,6 +30,13 @@ interface ChatInboxEvent {
   createdAt: string;
   unreadCount: number;
 }
+
+interface ChatPresenceEvent {
+  userId: string;
+  online: boolean;
+  timestamp: string;
+}
+
 @Component({
   standalone: true,
   imports: [CommonModule, DatePipe, FormsModule],
@@ -28,6 +45,7 @@ interface ChatInboxEvent {
   templateUrl: './chat-conversation-list-component.html',
 })
 export class ChatConversationListComponent implements OnInit, OnDestroy {
+
   conversations = signal<ChatConversation[]>([]);
   loading = signal(false);
   errorMessage = signal('');
@@ -37,7 +55,10 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
   creatingConversation = signal(false);
   createError = signal('');
 
+  searchQuery = signal('');
+
   private inboxSubscription: StompSubscription | null = null;
+  private presenceSubscription: StompSubscription | null = null;
 
   constructor(
     private readonly conversationService: ChatConversationService,
@@ -50,18 +71,22 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     this.initializeInbox();
   }
 
+  // Initialize REST data and shared WebSocket subscriptions.
   private async initializeInbox(): Promise<void> {
-    // Load existing conversations first.
+
     await this.loadConversations();
 
     try {
-      // Reuse the existing connection if already connected.
+
+      // Reuse the existing WebSocket connection.
       await this.chatWebSocketService.connect();
 
+      // Inbox messages subscription.
       this.inboxSubscription =
         this.chatWebSocketService.subscribe(
           '/user/queue/chat/inbox',
           message => {
+
             try {
               const event: ChatInboxEvent =
                 JSON.parse(message.body);
@@ -76,14 +101,41 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
           }
         );
 
+      // Online/offline presence subscription.
+      this.presenceSubscription =
+        this.chatWebSocketService.subscribe(
+          '/user/queue/chat/presence',
+          message => {
+
+            try {
+              const event: ChatPresenceEvent =
+                JSON.parse(message.body);
+
+              this.ngZone.run(() => {
+                this.handlePresenceEvent(event);
+              });
+
+            } catch (error) {
+              console.error('Invalid presence event:', error);
+            }
+          }
+        );
+
       console.log('Real-time inbox subscription active.');
+      console.log('Real-time presence subscription active.');
 
     } catch (error) {
-      console.error('Unable to connect to real-time inbox:', error);
-      // The REST conversation list remains available.
+
+      console.error(
+        'Unable to connect to real-time inbox:',
+        error
+      );
+
+      // REST conversation list remains available.
     }
   }
 
+  // Handle incoming messages and update conversation preview.
   private handleInboxEvent(event: ChatInboxEvent): void {
 
     this.conversations.update(currentConversations => {
@@ -104,8 +156,9 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
         }
       );
 
-      // Move the recently updated conversation to the top.
+      // Move recently updated conversation to the top.
       return updatedConversations.sort((a, b) => {
+
         const dateA = a.lastMessageAt
           ? new Date(a.lastMessageAt).getTime()
           : 0;
@@ -119,17 +172,38 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Handle online/offline status changes.
+  private handlePresenceEvent(event: ChatPresenceEvent): void {
+
+    this.conversations.update(currentConversations => {
+
+      return currentConversations.map(conversation => {
+
+        if (conversation.participantUserId !== event.userId) {
+          return conversation;
+        }
+
+        return {
+          ...conversation,
+          participantOnline: event.online
+        };
+      });
+    });
+  }
+
+  // Unsubscribe without disconnecting the shared WebSocket.
   ngOnDestroy(): void {
+
     this.inboxSubscription?.unsubscribe();
     this.inboxSubscription = null;
 
-    // Do not disconnect the shared WebSocket here.
-    // ChatTestComponent may be using the same connection.
+    this.presenceSubscription?.unsubscribe();
+    this.presenceSubscription = null;
   }
 
-  searchQuery = signal('');
-
+  // Search conversations.
   filteredConversations = computed(() => {
+
     const query = this.searchQuery().trim().toLowerCase();
 
     if (!query) {
@@ -137,15 +211,15 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     }
 
     return this.conversations().filter(conversation => {
-      const name = this.getConversationName(conversation).toLowerCase();
 
-      const preview = (
-        conversation.lastMessagePreview || ''
-      ).toLowerCase();
+      const name =
+        this.getConversationName(conversation).toLowerCase();
 
-      const title = (
-        conversation.title || ''
-      ).toLowerCase();
+      const preview =
+        (conversation.lastMessagePreview || '').toLowerCase();
+
+      const title =
+        (conversation.title || '').toLowerCase();
 
       return (
         name.includes(query) ||
@@ -154,33 +228,44 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
       );
     });
   });
+
+  // Load conversations from REST API.
   async loadConversations(): Promise<void> {
+
     this.loading.set(true);
     this.errorMessage.set('');
 
     try {
+
       const response =
         await this.conversationService.getMyConversations();
 
       this.conversations.set(response);
 
     } catch (error) {
+
       console.error('Unable to load conversations:', error);
+
       this.errorMessage.set(
         'Unable to load conversations. Please try again.'
       );
+
     } finally {
+
       this.loading.set(false);
     }
   }
 
+  // Open new chat modal.
   openNewChat(): void {
+
     this.recipientUserId.set('');
     this.createError.set('');
     this.showNewChat.set(true);
   }
 
   closeNewChat(): void {
+
     if (this.creatingConversation()) {
       return;
     }
@@ -189,7 +274,9 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     this.createError.set('');
   }
 
+  // Create a direct conversation.
   async startConversation(): Promise<void> {
+
     const userId = this.recipientUserId().trim();
 
     if (!userId) {
@@ -201,12 +288,12 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     this.createError.set('');
 
     try {
+
       const response =
         await this.conversationService.createDirectConversation(userId);
 
       this.showNewChat.set(false);
 
-      // Navigate to the existing chat component.
       await this.router.navigate(['/chat-test'], {
         queryParams: {
           conversationId: response.conversationId
@@ -214,6 +301,7 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
       });
 
     } catch (error: any) {
+
       console.error('Unable to create conversation:', error);
 
       this.createError.set(
@@ -223,11 +311,14 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
       );
 
     } finally {
+
       this.creatingConversation.set(false);
     }
   }
 
+  // Open an existing conversation.
   openConversation(conversation: ChatConversation): void {
+
     this.router.navigate(['/chat-test'], {
       queryParams: {
         conversationId: conversation.conversationId
@@ -235,12 +326,15 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Get conversation display name.
   getConversationName(conversation: ChatConversation): string {
+
     if (conversation.title?.trim()) {
       return conversation.title;
     }
 
     if (conversation.conversationType === 'DIRECT') {
+
       return conversation.participantName?.trim()
         || 'Unknown User';
     }
@@ -248,13 +342,17 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     return 'Group Conversation';
   }
 
+  // Get avatar initial.
   getConversationInitial(conversation: ChatConversation): string {
+
     return this.getConversationName(conversation)
       .charAt(0)
       .toUpperCase();
   }
 
+  // Get last message preview.
   getMessagePreview(conversation: ChatConversation): string {
+
     return conversation.lastMessagePreview?.trim()
       || 'No messages yet. Start a conversation!';
   }
@@ -263,6 +361,7 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
     index: number,
     conversation: ChatConversation
   ): string {
+
     return conversation.conversationId;
   }
 }

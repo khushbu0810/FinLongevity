@@ -1,168 +1,233 @@
 <div class="chat-page">
 
-    <div class="chat-window">
+    <!-- Chat Header -->
+    <header class="chat-header">
 
-        <!-- Header -->
-        <header class="chat-header">
+        <div class="chat-header-left">
 
-            <div class="header-user">
+            <div class="chat-avatar">
+                <i class="bi bi-person-fill"></i>
 
-                <div class="user-avatar">FL</div>
+                <span class="avatar-presence-dot" [class.online]="otherParticipantOnline()">
+                </span>
+            </div>
 
-                <div>
-                    <h2>FinLongevity Chat</h2>
+            <div class="chat-header-info">
 
-                    <span class="connection-status">
-                        <span class="status-dot" [class.online]="chat.connected()">
-                        </span>
+                <h2>{{ otherParticipantName() }}</h2>
 
-                        {{ chat.connected() ? 'Connected' : 'Disconnected' }}
+                <span class="chat-subtitle">
+                    <span class="presence-indicator" [class.online]="otherParticipantOnline()">
                     </span>
-                </div>
+
+                    {{ otherParticipantOnline() ? 'Online' : 'Offline' }}
+                </span>
 
             </div>
 
-            <button class="disconnect-btn" (click)="disconnect()" [disabled]="!chat.connected()">
-                Disconnect
-            </button>
+        </div>
 
-        </header>
+        <div class="connection-status">
+
+            <span class="status-dot" [class.connected]="chat.connected()">
+            </span>
+
+            <span>
+                {{ chat.connected() ? 'Connected' : 'Disconnected' }}
+            </span>
+
+        </div>
+
+    </header>
 
 
-        <!-- Conversation ID -->
-        <div class="conversation-info">
+    <!-- Error Message -->
+    <div class="chat-error" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ errorMessage }}
+    </div>
 
-            <input [(ngModel)]="conversationId" placeholder="Conversation UUID" [disabled]="chat.connected()">
 
-            <button (click)="connect()" [disabled]="chat.connected() || chat.connecting() || !conversationId.trim()">
+    <!-- Messages Container -->
+    <main class="chat-messages" #messagesContainer>
 
-                {{ chat.connecting() ? 'Connecting...' : 'Connect' }}
+        <!-- Loading -->
+        <div class="chat-loading" *ngIf="historyLoading()">
+            <span class="spinner-border spinner-border-sm"></span>
+            Loading messages...
+        </div>
 
-            </button>
+
+        <!-- Empty State -->
+        <div class="chat-empty" *ngIf="!historyLoading() && receivedMessages().length === 0">
+
+            <div class="empty-chat-icon">
+                <i class="bi bi-chat-dots"></i>
+            </div>
+
+            <h3>Start a conversation</h3>
+
+            <p>
+                Send a message to begin chatting.
+            </p>
 
         </div>
 
 
+        <!-- Message List -->
+        <div class="message-row" *ngFor="let item of receivedMessages()" [class.my-message-row]="isMyMessage(item)"
+            [class.other-message-row]="!isMyMessage(item)">
 
-        <!-- Messages -->
-        <main class="messages-area" #messagesContainer>
+            <div class="message-bubble" [class.my-message]="isMyMessage(item)"
+                [class.other-message]="!isMyMessage(item)" [class.deleted-message]="item.deleted">
 
-            <div class="history-loader" *ngIf="historyLoading()">
-                Loading conversation...
-            </div>
+                <!-- Message Editing -->
+                <ng-container *ngIf="editingMessageId() === item.messageId; else normalMessage">
 
-            <div class="empty-state" *ngIf="!historyLoading() && receivedMessages().length === 0">
+                    <div class="edit-message-container">
 
-                <div class="empty-icon">💬</div>
-                <h3>Start a conversation</h3>
-                <p>Your messages will appear here.</p>
+                        <textarea [(ngModel)]="editContent" rows="2" maxlength="5000"
+                            placeholder="Edit your message...">
+            </textarea>
 
-            </div>
+                        <div class="edit-message-actions">
 
-            <div *ngFor="let item of receivedMessages()" class="message-row" [class.my-message-row]="isMyMessage(item)">
+                            <button type="button" class="message-action-btn save-btn" (click)="saveEdit()"
+                                [disabled]="!editContent.trim()">
+                                <i class="bi bi-check-lg"></i>
+                                Save
+                            </button>
 
-                <div class="message-bubble" [class.my-message]="isMyMessage(item)"
-                    [class.other-message]="!isMyMessage(item)" [class.deleted-message]="item.deleted">
+                            <button type="button" class="message-action-btn cancel-btn" (click)="cancelEdit()">
+                                Cancel
+                            </button>
 
-                    <span class="sender-label" *ngIf="!isMyMessage(item)">
-                        {{ item.senderId }}
-                    </span>
-
-                    <!-- Deleted message -->
-                    <p *ngIf="item.deleted" class="deleted-text">
-                        This message was deleted
-                    </p>
-
-                    <!-- Normal message -->
-                    <ng-container *ngIf="!item.deleted">
-
-                        <div *ngIf="editingMessageId() !== item.messageId">
-                            <p>{{ item.content }}</p>
                         </div>
-
-                        <!-- Edit mode -->
-                        <div *ngIf="editingMessageId() === item.messageId" class="edit-message-area">
-
-                            <input [(ngModel)]="editContent" maxlength="5000" placeholder="Edit your message..."
-                                (keyup.enter)="saveEdit()">
-
-                            <div class="edit-actions">
-                                <button (click)="saveEdit()" [disabled]="!editContent.trim()">
-                                    Save
-                                </button>
-
-                                <button (click)="cancelEdit()">
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
-
-                    </ng-container>
-
-                    <!-- Message actions -->
-                    <div class="message-actions" *ngIf="isMyMessage(item) &&
-                        !item.deleted &&
-                        editingMessageId() !== item.messageId">
-
-                        <button (click)="startEdit(item)" title="Edit message">
-                            ✏️
-                        </button>
-
-                        <button (click)="deleteMessage(item)" title="Delete message">
-                            🗑️
-                        </button>
 
                     </div>
 
-                    <div class="message-meta">
+                </ng-container>
 
-                        <span>{{ item.createdAt | date:'shortTime' }}</span>
 
-                        <span *ngIf="item.editedAt && !item.deleted" class="edited-label">
+                <!-- Normal Message -->
+                <ng-template #normalMessage>
+
+                    <div class="message-content">
+
+                        <span *ngIf="!item.deleted">
+                            {{ item.content }}
+                        </span>
+
+                        <span *ngIf="item.deleted" class="deleted-text">
+                            <i class="bi bi-slash-circle"></i>
+                            {{ item.content || 'This message was deleted' }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- Message Footer -->
+                    <div class="message-footer">
+
+                        <span class="message-time">
+                            {{ item.createdAt | date:'shortTime' }}
+                        </span>
+
+                        <span class="edited-label" *ngIf="item.editedAt && !item.deleted">
                             Edited
                         </span>
 
-                        <span *ngIf="isMyMessage(item) && !item.deleted" class="receipt-status"
-                            [class.read]="getReceiptStatus(item) === 'read'">
+                        <!-- Sent / Delivered / Read -->
+                        <span class="message-receipt" *ngIf="isMyMessage(item) && !item.deleted"
+                            [class.read-receipt]="getReceiptStatus(item) === 'read'">
 
                             <ng-container [ngSwitch]="getReceiptStatus(item)">
-                                <span *ngSwitchCase="'sent'">✓</span>
-                                <span *ngSwitchCase="'delivered'">✓✓</span>
-                                <span *ngSwitchCase="'read'">✓✓</span>
+
+                                <i *ngSwitchCase="'sent'" class="bi bi-check">
+                                </i>
+
+                                <i *ngSwitchCase="'delivered'" class="bi bi-check-all">
+                                </i>
+
+                                <i *ngSwitchCase="'read'" class="bi bi-check-all">
+                                </i>
+
                             </ng-container>
 
                         </span>
 
                     </div>
 
-                </div>
+
+                    <!-- Message Actions -->
+                    <div class="message-actions" *ngIf="isMyMessage(item) && !item.deleted">
+
+                        <button type="button" class="message-action-icon" title="Edit message"
+                            (click)="startEdit(item)">
+
+                            <i class="bi bi-pencil"></i>
+
+                        </button>
+
+                        <button type="button" class="message-action-icon delete-action" title="Delete message"
+                            (click)="deleteMessage(item)">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                    </div>
+
+                </ng-template>
 
             </div>
 
-        </main>
+        </div>
 
 
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" *ngIf="typingUserId()">
 
-        <!-- Message Input -->
-        <footer class="chat-input-area">
+            <div class="typing-bubble">
 
-            <input [(ngModel)]="message" placeholder="Write a message..." [disabled]="!chat.connected()"
-                (keyup.enter)="sendMessage()">
+                <span class="typing-dots">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </span>
 
-            <button class="send-btn" (click)="sendMessage()" [disabled]="!chat.connected() || !message.trim()">
+                <span>
+                    {{ typingUserId() }} is typing...
+                </span>
 
-                Send ➤
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Message Input Footer -->
+    <footer class="chat-input-footer">
+
+        <div class="chat-input-wrapper">
+
+            <input type="text" [(ngModel)]="message" (ngModelChange)="onMessageInput()" (keyup.enter)="sendMessage()"
+                placeholder="Write a message..." [disabled]="!chat.connected()" maxlength="5000" />
+
+            <button type="button" class="send-message-btn" (click)="sendMessage()"
+                [disabled]="!message.trim() || !chat.connected()" title="Send message">
+
+                <i class="bi bi-send-fill"></i>
 
             </button>
 
-        </footer>
+        </div>
 
+        <div class="chat-input-hint">
+            Press Enter to send
+        </div>
 
-        <!-- Error -->
-        <p *ngIf="errorMessage" class="error-message">
-            {{ errorMessage }}
-        </p>
-
-    </div>
+    </footer>
 
 </div>

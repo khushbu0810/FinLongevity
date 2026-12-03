@@ -139,6 +139,15 @@
                             : 'Group conversation' }}
                         </span>
 
+                        <span *ngIf="conversation.conversationType === 'DIRECT'" class="presence-status"
+                            [class.online]="conversation.participantOnline">
+
+                            <span class="presence-dot"></span>
+
+                            {{ conversation.participantOnline ? 'Online' : 'Offline' }}
+
+                        </span>
+
                     </div>
 
                 </div>

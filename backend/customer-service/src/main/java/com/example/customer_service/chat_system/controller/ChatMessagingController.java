@@ -1,6 +1,8 @@
 package com.example.customer_service.chat_system.controller;
 
 import com.example.customer_service.chat_system.dto.*;
+import com.example.customer_service.chat_system.events.ChatInboxEvent;
+import com.example.customer_service.chat_system.events.ChatTypingEvent;
 import com.example.customer_service.chat_system.model.ChatMessageReceipt;
 import com.example.customer_service.chat_system.service.ChatMessageService;
 import com.example.customer_service.config.GatewayUserPrincipal;

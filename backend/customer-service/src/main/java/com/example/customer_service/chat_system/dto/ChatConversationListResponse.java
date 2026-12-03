@@ -11,6 +11,7 @@ public record ChatConversationListResponse(
         String title,
         String participantUserId,
         String participantName,
+        boolean participantOnline,
         Instant createdAt,
         Instant lastMessageAt,
         String lastMessagePreview,
