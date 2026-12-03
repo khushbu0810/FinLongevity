@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 
 public record ChatGroupMemberResponse(
         String userId,
+        String name,
         ChatParticipantRole role,
         boolean online,
         Instant joinedAt

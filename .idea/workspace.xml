@@ -4,11 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="group chat frontend implemented">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="group chat management (add/remove members) - frontend">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/controller/ChatConversationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/controller/ChatConversationController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/repository/ChatParticipantRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/repository/ChatParticipantRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatGroupMemberResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/dto/ChatGroupMemberResponse.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/chat_system/service/ChatConversationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/services/chat-conversation-service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -496,7 +498,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796278816153</updated>
     </task>
-    <option name="localTasksCounter" value="34" />
+    <task id="LOCAL-00034" summary="group chat management (add/remove members) - backend">
+      <option name="closed" value="true" />
+      <created>1796279501331</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1796279501331</updated>
+    </task>
+    <task id="LOCAL-00035" summary="group chat management (add/remove members) - frontend">
+      <option name="closed" value="true" />
+      <created>1796280033176</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1796280033176</updated>
+    </task>
+    <option name="localTasksCounter" value="36" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -511,8 +529,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="removed identity-service level security and added security at API-GATEWAY level" />
-    <MESSAGE value="set up customer service on euraka client and also fetched db credentials using config server" />
     <MESSAGE value="added employment and income sources for customer" />
     <MESSAGE value="added nominees for customer" />
     <MESSAGE value="added household and add members in customer's household" />
@@ -536,6 +552,8 @@
     <MESSAGE value="issues fixes" />
     <MESSAGE value="group chat backend implemented" />
     <MESSAGE value="group chat frontend implemented" />
-    <option name="LAST_COMMIT_MESSAGE" value="group chat frontend implemented" />
+    <MESSAGE value="group chat management (add/remove members) - backend" />
+    <MESSAGE value="group chat management (add/remove members) - frontend" />
+    <option name="LAST_COMMIT_MESSAGE" value="group chat management (add/remove members) - frontend" />
   </component>
 </project>

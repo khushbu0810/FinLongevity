@@ -444,7 +444,17 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private handlePresenceEvent(event: ChatPresenceEvent): void {
+    if (this.isGroupConversation()) {
+      this.groupMembers.update(members =>
+        members.map(member =>
+          member.userId === event.userId
+            ? { ...member, online: event.online }
+            : member
+        )
+      );
 
+      return;
+    }
     // Ignore our own presence events.
     if (event.userId === this.currentUserId) {
       return;

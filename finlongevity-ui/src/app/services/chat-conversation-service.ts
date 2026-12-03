@@ -23,6 +23,7 @@ export interface ChatConversation {
 
 export interface ChatGroupMember {
     userId: string;
+    name: string;
     role: 'ADMIN' | 'MEMBER';
     online: boolean;
     joinedAt: string;

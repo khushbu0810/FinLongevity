@@ -170,12 +170,12 @@
                 <div class="group-member-item" *ngFor="let member of groupMembers()">
 
                     <div class="member-avatar">
-                        {{ member.userId.substring(0, 1) }}
+                        {{ member.name.charAt(0).toUpperCase() }}
                     </div>
 
                     <div class="member-details">
                         <div class="member-name">
-                            {{ member.userId }}
+                            {{ member.name }}
 
                             <span class="you-label" *ngIf="member.userId === currentUserId">
                                 You
@@ -187,6 +187,10 @@
                             </span>
 
                             {{ member.online ? 'Online' : 'Offline' }}
+                        </div>
+
+                        <div class="member-user-id">
+                            ID: {{ member.userId }}
                         </div>
                     </div>
 

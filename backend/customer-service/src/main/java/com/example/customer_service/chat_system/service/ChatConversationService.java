@@ -628,30 +628,77 @@ public class ChatConversationService {
         }
     }
 
+
     @Transactional(readOnly = true)
     public List<ChatGroupMemberResponse> getGroupMembers(
             UUID conversationId,
             String requesterUserId
     ) {
-        ChatConversation conversation = getGroupConversation(conversationId);
+        // Validate group conversation.
+        getGroupConversation(conversationId);
 
-        // Only active group participants can view members.
+        // Only active participants can view group members.
         getActiveParticipant(conversationId, requesterUserId);
 
+        // Fetch active participants.
         List<ChatParticipant> participants =
                 participantRepository
                         .findByConversationIdAndActiveTrueOrderByJoinedAtAsc(
                                 conversationId
                         );
 
+        // Collect identity user IDs.
+        Set<String> userIds = participants.stream()
+                .map(ChatParticipant::getCustomerId)
+                .collect(Collectors.toSet());
+
+        // Fetch all customer profiles in one database query.
+        Map<String, CustomerProfile> profilesByUserId =
+                customerProfileRepository
+                        .findAllByIdentityUserIdIn(userIds)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                CustomerProfile::getIdentityUserId,
+                                Function.identity()
+                        ));
+
+        // Build response with customer names.
         return participants.stream()
-                .map(participant -> new ChatGroupMemberResponse(
-                        participant.getCustomerId(),
-                        participant.getRole(),
-                        chatPresenceService.isOnline(participant.getCustomerId()),
-                        participant.getJoinedAt()
-                ))
+                .map(participant -> {
+
+                    String userId = participant.getCustomerId();
+
+                    CustomerProfile profile =
+                            profilesByUserId.get(userId);
+
+                    String name = userId;
+
+                    if (profile != null) {
+                        String firstName = profile.getFirstName() != null
+                                ? profile.getFirstName().trim()
+                                : "";
+
+                        String lastName = profile.getLastName() != null
+                                ? profile.getLastName().trim()
+                                : "";
+
+                        String fullName = (firstName + " " + lastName).trim();
+
+                        if (!fullName.isBlank()) {
+                            name = fullName;
+                        }
+                    }
+
+                    return new ChatGroupMemberResponse(
+                            userId,
+                            name,
+                            participant.getRole(),
+                            chatPresenceService.isOnline(userId),
+                            participant.getJoinedAt()
+                    );
+                })
                 .toList();
     }
+
 
 }
