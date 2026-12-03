@@ -46,9 +46,26 @@ public class ChatParticipant {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "participant_role", nullable = false, length = 20)
+    private ChatParticipantRole role = ChatParticipantRole.MEMBER;
+
     public ChatParticipant(ChatConversation conversation, String customerId) {
+        this(conversation, customerId, ChatParticipantRole.MEMBER);
+    }
+
+    public ChatParticipant(ChatConversation conversation, String customerId, ChatParticipantRole role) {
         this.conversation = conversation;
         this.customerId = customerId;
+        this.role = role;
+    }
+
+    public void promoteToAdmin() {
+        this.role = ChatParticipantRole.ADMIN;
+    }
+
+    public void demoteToMember() {
+        this.role = ChatParticipantRole.MEMBER;
     }
 
     @PrePersist

@@ -1,9 +1,6 @@
 package com.example.customer_service.chat_system.controller;
 
-import com.example.customer_service.chat_system.dto.ChatConversationListResponse;
-import com.example.customer_service.chat_system.dto.ChatConversationResponse;
-import com.example.customer_service.chat_system.dto.ChatMessageResponse;
-import com.example.customer_service.chat_system.dto.DirectConversationRequest;
+import com.example.customer_service.chat_system.dto.*;
 import com.example.customer_service.chat_system.model.ConversationType;
 import com.example.customer_service.chat_system.service.ChatConversationService;
 import com.example.customer_service.chat_system.service.ChatMessageService;
@@ -13,6 +10,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -95,6 +93,21 @@ public class ChatConversationController {
                 page,
                 size
         );
+    }
+
+    @PostMapping("/group")
+    public ResponseEntity<ChatConversationResponse> createGroupConversation(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @Valid @RequestBody CreateGroupConversationRequest request
+    ) {
+        ChatConversationResponse response =
+                conversationService.createGroupConversation(
+                        principal.userId(),
+                        request.title(),
+                        request.memberUserIds()
+                );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }

@@ -2,10 +2,8 @@
 package com.example.customer_service.chat_system.service;
 
 import com.example.customer_service.chat_system.dto.ChatConversationListResponse;
-import com.example.customer_service.chat_system.model.ChatConversation;
-import com.example.customer_service.chat_system.model.ChatMessage;
-import com.example.customer_service.chat_system.model.ChatParticipant;
-import com.example.customer_service.chat_system.model.ConversationType;
+import com.example.customer_service.chat_system.dto.ChatConversationResponse;
+import com.example.customer_service.chat_system.model.*;
 import com.example.customer_service.chat_system.repository.ChatConversationRepository;
 import com.example.customer_service.chat_system.repository.ChatMessageReceiptRepository;
 import com.example.customer_service.chat_system.repository.ChatMessageRepository;
@@ -16,11 +14,7 @@ import com.example.customer_service.model.CustomerProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -193,6 +187,30 @@ public class ChatConversationService {
                             participantUserId != null
                                     && chatPresenceService.isOnline(participantUserId);
 
+                    int memberCount = 0;
+                    int onlineMemberCount = 0;
+
+                    if (conversation.getConversationType() == ConversationType.GROUP) {
+
+                        List<ChatParticipant> groupParticipants =
+                                participantRepository.findByConversationIdAndActiveTrue(
+                                        conversation.getId()
+                                );
+
+                        memberCount = groupParticipants.size();
+
+                        onlineMemberCount = (int) groupParticipants.stream()
+                                .filter(participant ->
+                                        chatPresenceService.isOnline(participant.getCustomerId())
+                                )
+                                .count();
+
+                    } else {
+
+                        memberCount = 2;
+                        onlineMemberCount = participantOnline ? 1 : 0;
+                    }
+
                     // Get the latest message preview.
                     ChatMessage latestMessage =
                             latestMessagesByConversationId.get(conversation.getId());
@@ -220,7 +238,9 @@ public class ChatConversationService {
                             conversation.getCreatedAt(),
                             conversation.getLastMessageAt(),
                             lastMessagePreview,
-                            unreadCount
+                            unreadCount,
+                            memberCount,
+                            onlineMemberCount
                     );
                 })
                 .toList();
@@ -233,5 +253,88 @@ public class ChatConversationService {
         return firstUserId.compareTo(secondUserId) < 0
                 ? firstUserId + ":" + secondUserId
                 : secondUserId + ":" + firstUserId;
+    }
+
+    @Transactional
+    public ChatConversationResponse createGroupConversation(
+            String creatorUserId,
+            String title,
+            List<String> memberUserIds
+    ) {
+        if (creatorUserId == null || creatorUserId.isBlank()) {
+            throw new IllegalArgumentException("Creator user ID is required");
+        }
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Group name is required");
+        }
+
+        if (memberUserIds == null || memberUserIds.isEmpty()) {
+            throw new IllegalArgumentException("At least one member is required");
+        }
+
+        // Remove duplicate IDs and include the creator.
+        Set<String> allMemberIds = new LinkedHashSet<>();
+        allMemberIds.add(creatorUserId);
+
+        for (String memberId : memberUserIds) {
+            if (memberId == null || memberId.isBlank()) {
+                throw new IllegalArgumentException("Member user ID cannot be blank");
+            }
+
+            allMemberIds.add(memberId.trim());
+        }
+
+        // A group must contain at least two unique users.
+        if (allMemberIds.size() < 2) {
+            throw new IllegalArgumentException(
+                    "A group must have at least two members"
+            );
+        }
+
+        // Validate that every requested user has a customer profile.
+        List<CustomerProfile> profiles =
+                customerProfileRepository.findAllByIdentityUserIdIn(allMemberIds);
+
+        Set<String> existingUserIds = profiles.stream()
+                .map(CustomerProfile::getIdentityUserId)
+                .collect(Collectors.toSet());
+
+        if (!existingUserIds.containsAll(allMemberIds)) {
+            throw new IllegalArgumentException(
+                    "One or more group members do not exist"
+            );
+        }
+
+        // Create group conversation.
+        ChatConversation conversation = new ChatConversation(
+                ConversationType.GROUP,
+                title.trim()
+        );
+
+        conversation = conversationRepository.save(conversation);
+
+        // Add participants and assign roles.
+        List<ChatParticipant> participants = new ArrayList<>();
+
+        for (String memberId : allMemberIds) {
+
+            ChatParticipantRole role = memberId.equals(creatorUserId)
+                    ? ChatParticipantRole.ADMIN
+                    : ChatParticipantRole.MEMBER;
+
+            participants.add(new ChatParticipant(
+                    conversation,
+                    memberId,
+                    role
+            ));
+        }
+        participantRepository.saveAll(participants);
+
+
+        return new ChatConversationResponse(
+                conversation.getId(),
+                conversation.getConversationType()
+        );
     }
 }
