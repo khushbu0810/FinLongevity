@@ -6,19 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="group chat management (add/remove members) - frontend">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.spec.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/chatTest/chat-test-component/chat-test-component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.spec.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/conversation/chat-conversation-list-component/chat-conversation-list-component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.css" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/dashboard/dashboard.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/layout/layout.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/layout/layout.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

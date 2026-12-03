@@ -6,19 +6,20 @@
 
 ## 1. Project Overview
 
-FinLongevity is an Angular application supported by independently deployable Spring Boot services. It brings together customer financial information and uses the Financial Engine to produce financial snapshots, financial-health metrics, retirement projections, scenario comparisons and debt-retirement assessments.
+FinLongevity is organized as a set of Spring Boot services with an Angular frontend. The API Gateway is the frontend's backend entry point. Business capabilities are separated into services, while the Financial Engine orchestrates data from other services for higher-level financial calculations.
 
 ### Core Functional Areas
 
-1. Identity and authentication
-2. Customer profiles and household financial data
-3. Provider and financial-product catalogue
-4. Investment records, transactions and valuations
-5. Payments and payment-event history
-6. Insurance applications and policy records
-7. Individual and group financial goals, contributions and analytics
-8. Financial analysis, retirement planning and scenario modelling
-
+- Identity registration, login, JWT authentication and Google OAuth 2.0 flow.
+- Customer profile, employment, income, expenses, assets and liabilities.
+- Household and family-member management, nominees and risk profile.
+- Financial provider and product catalogue.
+- Investment records, transactions and valuations.
+- Payments and payment-event history.
+- Financial goals, group goals, members and contributions.
+- Insurance applications and policy-related workflows.
+- Financial snapshots, health indicators, longevity scoring, retirement projections and debt-retirement assessment.
+- Real-time direct and group chat with presence, typing indicators and message receipts.
 ### Backend Platform
 
 The backend consists of 11 application services and a shared `core` module. The platform uses:
@@ -30,24 +31,29 @@ The backend consists of 11 application services and a shared `core` module. The 
 
 ## 2. Technology Stack
 
-| Layer | Technologies identified in the source |
-|---|---|
-| Backend language | Java 21 |
-| Backend framework | Spring Boot 4.1.0 (root dependency management) |
-| Service infrastructure | Spring Cloud Gateway, Eureka Discovery, Spring Cloud Config |
-| API communication | REST/JSON; synchronous service-to-service REST calls |
-| Persistence | Spring Data JPA, Hibernate, MySQL Connector/J |
-| Security | Spring Security, BCrypt, signed JWT using JJWT, gateway identity headers |
-| Event messaging | Apache Kafka 4.0.1 in the supplied Compose file; Spring Kafka |
-| API documentation | Springdoc OpenAPI / Swagger UI |
-| Backend operations | Spring Boot Actuator |
-| Frontend | Angular 22.2.x, TypeScript 6.0.x, RxJS 7.8.x |
-| Frontend rendering | Angular SSR and client hydration |
-| Frontend testing | Angular CLI unit-test builder with Vitest dependencies |
-| Local infrastructure | Docker Compose for Kafka; MySQL configured as an external local dependency |
+| Layer | Technology | Role in the application |
+|---|---|---|
+| Language | Java 21 | Backend implementation |
+| Backend framework | Spring Boot | REST APIs, dependency injection, configuration and service modules |
+| Microservices | Spring Cloud | Gateway, service discovery and centralized configuration |
+| API Gateway | Spring Cloud Gateway | Routing, JWT validation, trusted identity propagation and rate limiting |
+| Service discovery | Netflix Eureka | Service registration and discovery |
+| Configuration | Spring Cloud Config | Centralized service configuration |
+| Persistence | MySQL, Spring Data JPA, Hibernate | Relational persistence and ORM |
+| Authentication | Spring Security, BCrypt, JWT/JJWT | Authentication, password hashing and token validation |
+| OAuth | Google OAuth 2.0 / OIDC | Google identity login flow |
+| Cache and ephemeral state | Redis | Application caches, rate limiting, one-time tickets/codes and chat presence |
+| Event messaging | Apache Kafka, Spring Kafka | Payment-status event publishing and consumption |
+| Resilience | Resilience4j | Circuit breaker and retry around selected Financial Engine clients |
+| Real-time communication | WebSocket, STOMP, Spring Messaging | Chat messaging, inbox updates, typing, receipts and presence |
+| API documentation | Springdoc OpenAPI / Swagger UI | API exploration and documentation |
+| Operations | Spring Boot Actuator dependencies | Application health/operational endpoints where configured |
+| Frontend | Angular, TypeScript, RxJS | Single-page application and user workflows |
+| Frontend messaging | `@stomp/stompjs` | STOMP client over WebSocket |
+| Local infrastructure | Docker Compose | Local Kafka and Redis infrastructure |
+| Build tools | Maven, npm | Backend and frontend dependency/build management |
 
-> **Dependency alignment:** Individual backend module POMs declare Spring Cloud `2025.1.4`, while the root POM manages `2025.1.2`. Review and standardize the effective dependency versions as part of build hardening.
-
+---
 ## 3. Repository Structure
 
 ```text
@@ -67,7 +73,8 @@ FinLongevity/
 │   ├── insurance-service/
 │   ├── investment-service/
 │   ├── payment-service/
-│   └── provider-product-service/
+│   ├── provider-product-service/
+│   └── ...
 └── finlongevity-ui/
     ├── package.json
     ├── angular.json
@@ -80,8 +87,9 @@ FinLongevity/
         └── services/
 ```
 
-The repository also includes Git metadata and IDE-specific files. Build output and dependency directories are excluded from the application structure shown above.
+The backend is a Maven multi-module project. `core` contains shared types used across service boundaries, including the payment-status event contract. The Angular application is maintained separately under `finlongevity-ui`.
 
+---
 ## 4. Database and Service Ownership
 
 Each business service is configured with its own MySQL schema. This supports service-level ownership of domain data and persistence.
@@ -97,7 +105,38 @@ flowchart LR
     GOAL["Goal Service"] --> DB7[("financial_goal_db")]
     FE["Financial Engine Service"] --> DB8[("financial_engine_db")]
 ```
+---
 
+## --- Microservices and responsibilities
+
+| Service/module | Responsibility |
+|---|---|
+| Eureka Discovery Server | Registers application services and provides service discovery. |
+| Config Server | Provides centralized application configuration. |
+| API Gateway | Routes frontend traffic, validates JWTs, propagates trusted identity headers and applies configured rate limits. |
+| Identity Service | User registration, password login, JWT issuance, user details and Google OAuth login flow. |
+| Customer Service | Customer profile and financial profile data, household/nominee/risk information, plus the chat backend. |
+| Provider/Product Service | Financial provider and product catalogue management. |
+| Investment Service | Investment records, transactions, valuations and payment settlement handling. |
+| Payment Service | Payment creation and lifecycle, mock payment processing, event history and Kafka event publishing. |
+| Goal Service | Financial goals, group goal membership, contributions, analytics and payment-status event handling. |
+| Insurance Service | Insurance application and policy-related functionality. |
+| Financial Engine Service | Financial snapshot assembly, financial-health analysis, longevity scoring, retirement projections, scenario simulation and debt-retirement assessment. |
+| Core | Shared event and common backend contracts. |
+
+---
+
+## -- Communication patterns
+
+| Communication | Pattern | Example |
+|---|---|---|
+| Angular to backend | HTTP REST | Profile, investment, payment and financial-engine APIs |
+| Gateway to services | Routed HTTP | Gateway forwards requests to registered services |
+| Financial Engine to Customer/Investment | Synchronous REST | Financial snapshot and retirement prefill data retrieval |
+| Goal Service to Payment Service | Synchronous REST | Initiating a payment for a goal contribution |
+| Payment Service to Goal/Investment | Asynchronous Kafka | Payment status event consumers update business state |
+| Chat clients to Customer Service | WebSocket/STOMP | Persistent real-time conversation messaging |
+| Redis-backed state | Redis operations | Caching, rate limiting, one-time tickets and online presence |
 
 ## 5 Component View
 
@@ -360,6 +399,21 @@ flowchart TD
 <br>
 
 ### 7.7 Payment Creation and Mock Processing
+
+### -- Payment Kafka event flow
+
+```mermaid
+flowchart TD
+    A[Payment Service] --> B[Persist payment and event]
+    B --> C[Publish PaymentStatusEvent]
+    C --> D[(Kafka topic: payment-status-events)]
+    D --> E[Goal Service consumer]
+    D --> F[Investment Service consumer]
+    E --> G[Update goal contribution status]
+    F --> H[Process investment payment settlement]
+```
+
+---
 ```mermaid
 sequenceDiagram
     autonumber
@@ -591,72 +645,87 @@ flowchart TD
 
 
 
-## WEBSOCKETS
+## 8. Real-time chat and collaboration
 
-Angular
-|
-| HTTP WebSocket handshake + Bearer JWT
-v
-API Gateway
-|
-| Validates JWT
-| Injects X-Authenticated-User-* headers
-v
-Customer Service
-|
-| GatewayAuthenticationFilter
-| Creates GatewayUserPrincipal
-v
-WebSocket session
-|
-| Inherits authenticated Principal
-v
-STOMP messaging
+The chat system is implemented in Customer Service using Spring WebSocket/STOMP, MySQL persistence and Redis-backed temporary state/presence. The Angular client uses `@stomp/stompjs`.
 
+### 8.1 Connection and authentication flow
 
-### Flow: 
-
-Angular application
-
-Sends JWT in STOMP CONNECT headers
-
-
-API Gateway
-
-Allows only the WebSocket handshake path through without HTTP JWT validation
-
-
-Customer Service
-
-Validates JWT in a STOMP ChannelInterceptor
-
-
-Authenticated WebSocket Principal
-
-Sets the user identity and authorizes subsequent messages
-
-
-## plan
-WebSocket implementation plan
-1. Gateway: WebSocket ticket issuance and validation.
-2. Gateway: secure WebSocket handshake routing.
-3. Customer Service: HandshakeInterceptor and authenticated Principal.
-4. Customer Service: STOMP message authorization.
-5. Conversation and message persistence.
-6. Real-time chat delivery.
-7. Angular integration.
-
-
-## Gateway ticket validation:
-
+```mermaid
 sequenceDiagram
-participant A as Angular
-participant G as API Gateway
-participant C as Customer Service
-A->>G: Request ticket with JWT
-G->>C: Forward authenticated request
-C-->>A: Return one-time ticket
-A->>G: WebSocket handshake with ticket
-G->>G: Validate and consume ticket
-G->>C: Forward trusted user identity
-C-->>A: WebSocket connection established
+    autonumber
+    actor User
+    participant UI as Angular Chat Client
+    participant GW as API Gateway
+    participant CS as Customer Service
+    participant R as Redis
+    participant WS as WebSocket/STOMP
+
+    User->>UI: Open chat
+    UI->>GW: Authenticated HTTP request for chat ticket
+    GW->>CS: Forward trusted authenticated identity
+    CS->>R: Store random ticket with short TTL
+    CS-->>UI: Return one-time ticket
+    UI->>GW: WebSocket upgrade with ticket
+    GW->>R: Atomically consume ticket
+    GW->>CS: Forward handshake with trusted identity headers
+    CS->>CS: Handshake interceptor creates Principal
+    CS-->>UI: WebSocket connection established
+    UI->>WS: STOMP CONNECT / SUBSCRIBE
+```
+
+The ticket is short-lived (30 seconds) and single-use. The JWT is not placed in the WebSocket URL. The Gateway consumes the ticket and strips the ticket query parameter before forwarding the WebSocket handshake. The Customer Service handshake layer establishes an authenticated Principal from the trusted identity context.
+
+### 8.2 Conversation functionality
+
+| Feature | Implemented behavior |
+|---|---|
+| Direct conversations | Creates/reuses a direct conversation for a pair of identity users. A normalized pair key prevents direction-dependent duplicates. |
+| Group conversations | Creates groups with a title and member list. The creator is assigned ADMIN. |
+| Group membership | Adds members, removes members and allows members to leave. |
+| Group administration | Supports rename, promote-to-admin and demote-to-member operations with last-admin protection. |
+| Member listing | Returns active members with display name, role, online status and join time. |
+| Conversation list | Returns direct/group conversation metadata, latest message preview, last activity and unread count. |
+
+### 8.3 Messaging functionality
+
+| Feature | Implementation |
+|---|---|
+| Persistent message send | STOMP application message is validated and persisted as a chat message. |
+| Real-time broadcast | Message is broadcast to `/topic/conversations/{conversationId}`. |
+| Message history | REST endpoint returns paginated conversation history. |
+| Message editing | Sender can edit their own non-deleted message. |
+| Soft deletion | Sender can soft-delete their own message; history retains a deleted representation. |
+| Message types | Model defines `TEXT`, `IMAGE` and `FILE`. The enum does not alone prove a complete attachment upload/storage workflow. |
+| Typing indicators | Client publishes typing events; server validates active membership and broadcasts to the conversation typing topic. |
+| Sender identity | Sender identity is taken from the authenticated WebSocket Principal rather than trusted from the message body. |
+
+### 8.4 Delivery and read receipts
+
+- A receipt record is created for active conversation participants other than the sender.
+- Clients can report message delivery.
+- Clients can report conversation read state.
+- `deliveredAt` and `readAt` timestamps are persisted.
+- Receipt changes are broadcast on the conversation receipt topic.
+- Unread counts are derived from unread receipt records.
+
+### 8.5 Inbox notifications
+
+When a new message is sent, the server generates private inbox events for recipients using `/user/queue/chat/inbox`. The Angular conversation list updates the latest message preview, timestamp and unread count, then sorts conversations by recent activity.
+
+### 8.6 Online/offline presence
+
+- Spring session-connected and session-disconnected events update Redis session tracking.
+- Multiple sessions for the same user are supported.
+- Online state changes when the first session connects; offline state changes when the last session disconnects.
+- Redis Lua scripts make session set updates/counting atomic.
+- Private presence events are delivered through `/user/queue/chat/presence`.
+
+### 8.7 Subscription authorization
+
+A STOMP channel interceptor validates conversation subscriptions. It checks the authenticated Principal and verifies that the user is an active participant before allowing subscription to protected conversation destinations. This is important because authenticating the WebSocket connection alone does not automatically authorize every topic subscription.
+
+
+---
+
+*Last updated: December 2026 *
