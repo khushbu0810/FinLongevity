@@ -5,28 +5,62 @@
 
         <div class="chat-header-left">
 
-            <div class="chat-avatar">
-                <i class="bi bi-person-fill"></i>
+            <!-- Avatar -->
+            <div class="chat-avatar" [class.group-chat-avatar]="isGroupConversation()">
 
-                <span class="avatar-presence-dot" [class.online]="otherParticipantOnline()">
+                <i [class.bi-person-fill]="!isGroupConversation()" [class.bi-people-fill]="isGroupConversation()"
+                    class="bi">
+                </i>
+
+                <!-- Direct presence dot -->
+                <span *ngIf="!isGroupConversation()" class="avatar-presence-dot"
+                    [class.online]="otherParticipantOnline()">
                 </span>
+
             </div>
 
+            <!-- Conversation Information -->
             <div class="chat-header-info">
 
                 <h2>{{ otherParticipantName() }}</h2>
 
-                <span class="chat-subtitle">
-                    <span class="presence-indicator" [class.online]="otherParticipantOnline()">
+                <!-- Group Information -->
+                <ng-container *ngIf="isGroupConversation(); else directPresence">
+
+                    <span class="chat-subtitle group-chat-subtitle">
+
+                        <i class="bi bi-people"></i>
+
+                        {{ groupMemberCount() }} members
+
+                        <span class="group-online-indicator">
+                            <span class="presence-indicator online"></span>
+                            {{ groupOnlineMemberCount() }} online
+                        </span>
+
                     </span>
 
-                    {{ otherParticipantOnline() ? 'Online' : 'Offline' }}
-                </span>
+                </ng-container>
+
+                <!-- Direct Conversation Information -->
+                <ng-template #directPresence>
+
+                    <span class="chat-subtitle">
+
+                        <span class="presence-indicator" [class.online]="otherParticipantOnline()">
+                        </span>
+
+                        {{ otherParticipantOnline() ? 'Online' : 'Offline' }}
+
+                    </span>
+
+                </ng-template>
 
             </div>
 
         </div>
 
+        <!-- WebSocket Connection Status -->
         <div class="connection-status">
 
             <span class="status-dot" [class.connected]="chat.connected()">

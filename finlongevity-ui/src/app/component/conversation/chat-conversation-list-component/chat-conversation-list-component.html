@@ -16,6 +16,11 @@
             <button class="new-chat-btn" (click)="openNewChat()">
                 <span>＋</span> New Chat
             </button>
+
+            <button class="new-group-btn" (click)="openNewGroup()">
+                <i class="bi bi-people-fill"></i>
+                New Group
+            </button>
         </div>
     </header>
 
@@ -134,17 +139,33 @@
                     <div class="conversation-bottom">
 
                         <span class="conversation-type">
+
                             {{ conversation.conversationType === 'DIRECT'
                             ? 'Direct message'
                             : 'Group conversation' }}
+
                         </span>
 
+                        <!-- Direct conversation presence -->
                         <span *ngIf="conversation.conversationType === 'DIRECT'" class="presence-status"
                             [class.online]="conversation.participantOnline">
 
                             <span class="presence-dot"></span>
 
                             {{ conversation.participantOnline ? 'Online' : 'Offline' }}
+
+                        </span>
+
+                        <!-- Group member information -->
+                        <span *ngIf="conversation.conversationType === 'GROUP'" class="group-member-status">
+
+                            <i class="bi bi-people-fill"></i>
+
+                            {{ conversation.memberCount }} members
+
+                            <span class="group-online-count">
+                                · {{ conversation.onlineMemberCount }} online
+                            </span>
 
                         </span>
 
@@ -229,6 +250,73 @@
                 {{ creatingConversation()
                 ? 'Starting...'
                 : 'Start Conversation →' }}
+
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- New Group Modal -->
+<div class="modal-overlay" *ngIf="showNewGroup()" (click)="closeNewGroup()">
+
+    <div class="new-chat-modal group-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow">GROUP MESSAGING</span>
+                <h2>Create a group</h2>
+                <p>
+                    Bring your FinLongevity conversations together.
+                </p>
+            </div>
+
+            <button class="close-btn" (click)="closeNewGroup()" [disabled]="creatingGroup()">
+                ×
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <label for="groupTitle">Group Name</label>
+
+            <input id="groupTitle" type="text" [ngModel]="groupTitle()" (ngModelChange)="groupTitle.set($event)"
+                placeholder="e.g. Investment Planning" maxlength="100" [disabled]="creatingGroup()">
+
+            <label for="groupMembers" class="group-members-label">
+                Member User IDs
+            </label>
+
+            <textarea id="groupMembers" rows="3" [ngModel]="groupMemberUserIds()"
+                (ngModelChange)="groupMemberUserIds.set($event)" placeholder="e.g. 15, 18, 21"
+                [disabled]="creatingGroup()">
+            </textarea>
+
+            <small>
+                Enter Identity Service user IDs separated by commas.
+                You will automatically be added as the group administrator.
+            </small>
+
+            <div *ngIf="groupCreateError()" class="error-message modal-error">
+                {{ groupCreateError() }}
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button class="cancel-btn" (click)="closeNewGroup()" [disabled]="creatingGroup()">
+                Cancel
+            </button>
+
+            <button class="new-group-btn" (click)="createGroup()" [disabled]="creatingGroup() ||
+                                !groupTitle().trim() ||
+                                !groupMemberUserIds().trim()">
+
+                {{ creatingGroup()
+                ? 'Creating Group...'
+                : 'Create Group →' }}
 
             </button>
 

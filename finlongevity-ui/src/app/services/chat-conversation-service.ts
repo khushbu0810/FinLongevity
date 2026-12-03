@@ -11,11 +11,14 @@ export interface ChatConversation {
     title: string | null;
     participantUserId: string | null;
     participantName: string | null;
+    participantOnline: boolean;
     createdAt: string;
     lastMessageAt: string | null;
     lastMessagePreview: string | null;
     unreadCount: number;
-    participantOnline: boolean;
+    // Group information
+    memberCount: number;
+    onlineMemberCount: number;
 }
 
 export interface CreateDirectConversationRequest {
@@ -25,6 +28,11 @@ export interface CreateDirectConversationRequest {
 export interface CreateDirectConversationResponse {
     conversationId: string;
     conversationType: 'DIRECT' | 'GROUP';
+}
+
+export interface CreateGroupConversationRequest {
+    title: string;
+    memberUserIds: string[];
 }
 
 @Injectable({
@@ -69,6 +77,25 @@ export class ChatConversationService {
             this.http.post<CreateDirectConversationResponse>(
                 `${this.conversationsUrl}/direct`,
                 { recipientUserId },
+                { headers: this.getHeaders() }
+            )
+        );
+    }
+
+    async createGroupConversation(
+        title: string,
+        memberUserIds: string[]
+    ): Promise<CreateDirectConversationResponse> {
+
+        const request: CreateGroupConversationRequest = {
+            title,
+            memberUserIds
+        };
+
+        return await firstValueFrom(
+            this.http.post<CreateDirectConversationResponse>(
+                `${this.conversationsUrl}/group`,
+                request,
                 { headers: this.getHeaders() }
             )
         );

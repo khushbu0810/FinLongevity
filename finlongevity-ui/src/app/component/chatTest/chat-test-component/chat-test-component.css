@@ -700,3 +700,23 @@
         transition-duration: .01ms !important
     }
 }
+
+.group-chat-avatar {
+    background: linear-gradient(135deg, #6655d9, #9584f2);
+    color: #ffffff;
+}
+
+.group-chat-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.group-online-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #16a36a;
+    font-size: 12px;
+}

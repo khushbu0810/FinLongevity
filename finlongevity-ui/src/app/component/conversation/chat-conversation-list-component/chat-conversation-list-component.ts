@@ -57,6 +57,12 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
 
   searchQuery = signal('');
 
+  showNewGroup = signal(false);
+  groupTitle = signal('');
+  groupMemberUserIds = signal('');
+  creatingGroup = signal(false);
+  groupCreateError = signal('');
+
   private inboxSubscription: StompSubscription | null = null;
   private presenceSubscription: StompSubscription | null = null;
 
@@ -69,6 +75,85 @@ export class ChatConversationListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeInbox();
+  }
+
+  // Open group creation modal.
+  openNewGroup(): void {
+    this.groupTitle.set('');
+    this.groupMemberUserIds.set('');
+    this.groupCreateError.set('');
+    this.showNewGroup.set(true);
+  }
+
+  // Close group creation modal.
+  closeNewGroup(): void {
+    if (this.creatingGroup()) {
+      return;
+    }
+
+    this.showNewGroup.set(false);
+    this.groupCreateError.set('');
+  }
+
+  // Create a group conversation.
+  async createGroup(): Promise<void> {
+
+    const title = this.groupTitle().trim();
+
+    const memberUserIds = [
+      ...new Set(
+        this.groupMemberUserIds()
+          .split(',')
+          .map(id => id.trim())
+          .filter(id => id.length > 0)
+      )
+    ];
+
+    if (!title) {
+      this.groupCreateError.set('Please enter a group name.');
+      return;
+    }
+
+    if (memberUserIds.length === 0) {
+      this.groupCreateError.set('Please enter at least one other member ID.');
+      return;
+    }
+
+    this.creatingGroup.set(true);
+    this.groupCreateError.set('');
+
+    try {
+
+      const response =
+        await this.conversationService.createGroupConversation(
+          title,
+          memberUserIds
+        );
+
+      this.showNewGroup.set(false);
+
+      await this.loadConversations();
+
+      await this.router.navigate(['/chat-test'], {
+        queryParams: {
+          conversationId: response.conversationId
+        }
+      });
+
+    } catch (error: any) {
+
+      console.error('Unable to create group:', error);
+
+      this.groupCreateError.set(
+        error?.error?.message ||
+        error?.error?.detail ||
+        'Unable to create group. Please verify the member IDs.'
+      );
+
+    } finally {
+
+      this.creatingGroup.set(false);
+    }
   }
 
   // Initialize REST data and shared WebSocket subscriptions.

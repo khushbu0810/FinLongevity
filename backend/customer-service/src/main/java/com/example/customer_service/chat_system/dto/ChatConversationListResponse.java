@@ -1,3 +1,4 @@
+
 package com.example.customer_service.chat_system.dto;
 
 import com.example.customer_service.chat_system.model.ConversationType;
@@ -15,5 +16,7 @@ public record ChatConversationListResponse(
         Instant createdAt,
         Instant lastMessageAt,
         String lastMessagePreview,
-        long unreadCount
+        long unreadCount,
+        int memberCount,
+        int onlineMemberCount
 ) {}

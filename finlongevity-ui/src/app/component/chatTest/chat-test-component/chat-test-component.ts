@@ -61,9 +61,16 @@ interface ChatPresenceEvent {
 
 interface ChatConversationListItem {
   conversationId: string;
+  conversationType: 'DIRECT' | 'GROUP';
+
+  title: string | null;
+
   participantUserId: string | null;
   participantName: string | null;
   participantOnline: boolean;
+
+  memberCount: number;
+  onlineMemberCount: number;
 }
 
 
@@ -100,6 +107,11 @@ export class ChatTestComponent implements OnInit, OnDestroy {
   otherParticipantUserId = signal<string | null>(null);
   otherParticipantName = signal<string>('Conversation');
   otherParticipantOnline = signal(false);
+
+  // Group conversation information
+  isGroupConversation = signal(false);
+  groupMemberCount = signal(0);
+  groupOnlineMemberCount = signal(0);
 
   private readonly apiUrl = environment.apiUrl;
 
@@ -361,12 +373,38 @@ export class ChatTestComponent implements OnInit, OnDestroy {
         return;
       }
 
+      // GROUP CONVERSATION
+      if (conversation.conversationType === 'GROUP') {
+
+        this.isGroupConversation.set(true);
+
+        this.otherParticipantName.set(
+          conversation.title?.trim() || 'Group Conversation'
+        );
+
+        this.groupMemberCount.set(
+          conversation.memberCount ?? 0
+        );
+
+        this.groupOnlineMemberCount.set(
+          conversation.onlineMemberCount ?? 0
+        );
+
+        this.otherParticipantUserId.set(null);
+        this.otherParticipantOnline.set(false);
+
+        return;
+      }
+
+      // DIRECT CONVERSATION
+      this.isGroupConversation.set(false);
+
       this.otherParticipantUserId.set(
         conversation.participantUserId
       );
 
       this.otherParticipantName.set(
-        conversation.participantName?.trim() || 'Conversation'
+        conversation.participantName?.trim() || 'Unknown User'
       );
 
       this.otherParticipantOnline.set(
@@ -375,7 +413,10 @@ export class ChatTestComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Unable to load conversation presence:', error);
+      console.error(
+        'Unable to load conversation information:',
+        error
+      );
     }
   }
 
@@ -786,6 +827,10 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     this.receiptSubscription = undefined;
     this.typingSubscription = undefined;
     this.presenceSubscription = undefined;
+
+    this.isGroupConversation.set(false);
+    this.groupMemberCount.set(0);
+    this.groupOnlineMemberCount.set(0);
 
     if (this.typingStopTimer) {
       clearTimeout(this.typingStopTimer);
