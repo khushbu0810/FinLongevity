@@ -3,6 +3,7 @@ package com.example.customer_service.chat_system.service;
 
 import com.example.customer_service.chat_system.dto.ChatConversationListResponse;
 import com.example.customer_service.chat_system.dto.ChatConversationResponse;
+import com.example.customer_service.chat_system.dto.ChatGroupMemberResponse;
 import com.example.customer_service.chat_system.model.*;
 import com.example.customer_service.chat_system.repository.ChatConversationRepository;
 import com.example.customer_service.chat_system.repository.ChatMessageReceiptRepository;
@@ -11,8 +12,10 @@ import com.example.customer_service.chat_system.repository.ChatParticipantReposi
 import com.example.customer_service.repository.CustomerProfileRepository;
 import com.example.customer_service.model.CustomerProfile;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 import java.util.function.Function;
@@ -337,4 +340,318 @@ public class ChatConversationService {
                 conversation.getConversationType()
         );
     }
+
+
+    /* ================= GROUP MANAGEMENT ================= */
+
+    // Add members to a group. Only ADMIN can add members.
+    @Transactional
+    public void addGroupMembers(
+            UUID conversationId,
+            String actorUserId,
+            List<String> memberUserIds
+    ) {
+        ChatConversation conversation =
+                getGroupConversation(conversationId);
+
+        requireGroupAdmin(conversationId, actorUserId);
+
+        if (memberUserIds == null || memberUserIds.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one member ID is required"
+            );
+        }
+
+        Set<String> requestedIds = memberUserIds.stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(id -> !id.isBlank())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        if (requestedIds.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Valid member IDs are required"
+            );
+        }
+
+        // Validate that all users have customer profiles.
+        Set<String> existingUserIds =
+                customerProfileRepository
+                        .findAllByIdentityUserIdIn(requestedIds)
+                        .stream()
+                        .map(CustomerProfile::getIdentityUserId)
+                        .collect(Collectors.toSet());
+
+        if (!existingUserIds.containsAll(requestedIds)) {
+            throw new IllegalArgumentException(
+                    "One or more users do not exist"
+            );
+        }
+
+        List<ChatParticipant> participantsToSave = new ArrayList<>();
+
+        for (String memberId : requestedIds) {
+
+            Optional<ChatParticipant> existing =
+                    participantRepository.findByConversationIdAndCustomerId(
+                            conversationId,
+                            memberId
+                    );
+
+            if (existing.isPresent()) {
+
+                ChatParticipant participant = existing.get();
+
+                if (!participant.isActive()) {
+                    participant.demoteToMember();
+                    participant.activate();
+                    participantsToSave.add(participant);
+                }
+
+                // Already-active members are left unchanged.
+                continue;
+            }
+
+            participantsToSave.add(
+                    new ChatParticipant(
+                            conversation,
+                            memberId,
+                            ChatParticipantRole.MEMBER
+                    )
+            );
+        }
+
+        participantRepository.saveAll(participantsToSave);
+    }
+
+
+    // Remove a member from a group. Only ADMIN can remove members.
+    @Transactional
+    public void removeGroupMember(
+            UUID conversationId,
+            String actorUserId,
+            String memberUserId
+    ) {
+        getGroupConversation(conversationId);
+        requireGroupAdmin(conversationId, actorUserId);
+
+        ChatParticipant target =
+                getActiveParticipant(conversationId, memberUserId);
+
+        // Protect the last active administrator.
+        if (target.getRole() == ChatParticipantRole.ADMIN) {
+            ensureAnotherActiveAdminExists(conversationId, memberUserId);
+        }
+
+        target.deactivate();
+        participantRepository.save(target);
+    }
+
+
+    // Leave a group voluntarily.
+    @Transactional
+    public void leaveGroup(
+            UUID conversationId,
+            String userId
+    ) {
+        getGroupConversation(conversationId);
+
+        ChatParticipant participant =
+                getActiveParticipant(conversationId, userId);
+
+        if (participant.getRole() == ChatParticipantRole.ADMIN) {
+            ensureAnotherActiveAdminExists(conversationId, userId);
+        }
+
+        participant.deactivate();
+        participantRepository.save(participant);
+    }
+
+
+    // Rename a group. Only ADMIN can rename it.
+    @Transactional
+    public void renameGroup(
+            UUID conversationId,
+            String actorUserId,
+            String newTitle
+    ) {
+        ChatConversation conversation =
+                getGroupConversation(conversationId);
+
+        requireGroupAdmin(conversationId, actorUserId);
+
+        if (newTitle == null || newTitle.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Group name cannot be empty"
+            );
+        }
+
+        String cleanedTitle = newTitle.trim();
+
+        if (cleanedTitle.length() > 100) {
+            throw new IllegalArgumentException(
+                    "Group name cannot exceed 100 characters"
+            );
+        }
+
+        conversation.updateTitle(cleanedTitle);
+        conversationRepository.save(conversation);
+    }
+
+
+    // Promote a member to ADMIN. Only an existing ADMIN can do this.
+    @Transactional
+    public void promoteMemberToAdmin(
+            UUID conversationId,
+            String actorUserId,
+            String memberUserId
+    ) {
+        getGroupConversation(conversationId);
+        requireGroupAdmin(conversationId, actorUserId);
+
+        ChatParticipant target =
+                getActiveParticipant(conversationId, memberUserId);
+
+        target.promoteToAdmin();
+        participantRepository.save(target);
+    }
+
+
+    // Demote an ADMIN to MEMBER. Only an existing ADMIN can do this.
+    @Transactional
+    public void demoteAdminToMember(
+            UUID conversationId,
+            String actorUserId,
+            String memberUserId
+    ) {
+        getGroupConversation(conversationId);
+        requireGroupAdmin(conversationId, actorUserId);
+
+        ChatParticipant target =
+                getActiveParticipant(conversationId, memberUserId);
+
+        if (target.getRole() == ChatParticipantRole.ADMIN) {
+            ensureAnotherActiveAdminExists(conversationId, memberUserId);
+        }
+
+        target.demoteToMember();
+        participantRepository.save(target);
+    }
+
+
+    /* ================= PRIVATE VALIDATION METHODS ================= */
+
+    // Ensure that the conversation exists and is a GROUP.
+    private ChatConversation getGroupConversation(UUID conversationId) {
+
+        ChatConversation conversation =
+                conversationRepository.findById(conversationId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Conversation not found"
+                                )
+                        );
+
+        if (conversation.getConversationType() != ConversationType.GROUP) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This operation is only allowed for group conversations"
+            );
+        }
+
+        return conversation;
+    }
+
+
+    // Ensure that the caller is an active ADMIN.
+    private void requireGroupAdmin(
+            UUID conversationId,
+            String userId
+    ) {
+        boolean isAdmin =
+                participantRepository
+                        .existsByConversationIdAndCustomerIdAndActiveTrueAndRole(
+                                conversationId,
+                                userId,
+                                ChatParticipantRole.ADMIN
+                        );
+
+        if (!isAdmin) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only group administrators can perform this operation"
+            );
+        }
+    }
+
+
+    // Retrieve an active participant.
+    private ChatParticipant getActiveParticipant(
+            UUID conversationId,
+            String userId
+    ) {
+        return participantRepository
+                .findByConversationIdAndCustomerId(conversationId, userId)
+                .filter(ChatParticipant::isActive)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Active group member not found"
+                        )
+                );
+    }
+
+
+    // Prevent removal, departure, or demotion of the last active ADMIN.
+    private void ensureAnotherActiveAdminExists(
+            UUID conversationId,
+            String adminUserId
+    ) {
+        long otherAdminCount =
+                participantRepository
+                        .findByConversationIdAndActiveTrueAndRole(
+                                conversationId,
+                                ChatParticipantRole.ADMIN
+                        )
+                        .stream()
+                        .filter(admin ->
+                                !admin.getCustomerId().equals(adminUserId)
+                        )
+                        .count();
+
+        if (otherAdminCount == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "The last group administrator cannot leave, be removed, or be demoted. Promote another member first."
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatGroupMemberResponse> getGroupMembers(
+            UUID conversationId,
+            String requesterUserId
+    ) {
+        ChatConversation conversation = getGroupConversation(conversationId);
+
+        // Only active group participants can view members.
+        getActiveParticipant(conversationId, requesterUserId);
+
+        List<ChatParticipant> participants =
+                participantRepository
+                        .findByConversationIdAndActiveTrueOrderByJoinedAtAsc(
+                                conversationId
+                        );
+
+        return participants.stream()
+                .map(participant -> new ChatGroupMemberResponse(
+                        participant.getCustomerId(),
+                        participant.getRole(),
+                        chatPresenceService.isOnline(participant.getCustomerId()),
+                        participant.getJoinedAt()
+                ))
+                .toList();
+    }
+
 }

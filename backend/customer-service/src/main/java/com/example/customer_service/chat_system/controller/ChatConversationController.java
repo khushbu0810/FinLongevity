@@ -110,4 +110,169 @@ public class ChatConversationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+
+    /* ================= GROUP MANAGEMENT APIs ================= */
+
+    // Add members to a group.
+    @PostMapping("/{conversationId}/members")
+    public ResponseEntity<Void> addGroupMembers(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId,
+            @Valid @RequestBody AddGroupMembersRequest request
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.addGroupMembers(
+                conversationId,
+                principal.userId(),
+                request.memberUserIds()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    // Remove a member from a group.
+    @DeleteMapping("/{conversationId}/members/{userId}")
+    public ResponseEntity<Void> removeGroupMember(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId,
+            @PathVariable String userId
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.removeGroupMember(
+                conversationId,
+                principal.userId(),
+                userId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    // Leave a group.
+    @PostMapping("/{conversationId}/leave")
+    public ResponseEntity<Void> leaveGroup(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.leaveGroup(
+                conversationId,
+                principal.userId()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    // Rename a group.
+    @PatchMapping("/{conversationId}/title")
+    public ResponseEntity<Void> renameGroup(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId,
+            @Valid @RequestBody RenameGroupRequest request
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.renameGroup(
+                conversationId,
+                principal.userId(),
+                request.title()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    // Promote a group member to ADMIN.
+    @PostMapping("/{conversationId}/members/{userId}/promote")
+    public ResponseEntity<Void> promoteMember(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId,
+            @PathVariable String userId
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.promoteMemberToAdmin(
+                conversationId,
+                principal.userId(),
+                userId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    // Demote an ADMIN to MEMBER.
+    @PostMapping("/{conversationId}/members/{userId}/demote")
+    public ResponseEntity<Void> demoteMember(
+            @AuthenticationPrincipal GatewayUserPrincipal principal,
+            @PathVariable UUID conversationId,
+            @PathVariable String userId
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authenticated user not found"
+            );
+        }
+
+        conversationService.demoteAdminToMember(
+                conversationId,
+                principal.userId(),
+                userId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+
+    @GetMapping("/{conversationId}/members")
+    public ResponseEntity<List<ChatGroupMemberResponse>> getGroupMembers(
+            @PathVariable UUID conversationId,
+            @AuthenticationPrincipal GatewayUserPrincipal principal
+    ) {
+        if (principal == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authentication required"
+            );
+        }
+
+        return ResponseEntity.ok(
+                conversationService.getGroupMembers(
+                        conversationId,
+                        principal.userId()
+                )
+        );
+    }
 }
