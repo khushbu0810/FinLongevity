@@ -6,17 +6,30 @@
     </div>
 
     <div class="dashboard-actions">
-        <a routerLink="/chat" class="chat-btn">
-            <span class="chat-icon">💬</span>
-            <span>Open Chat</span>
+
+        <a routerLink="/chat" class="chat-btn chat-btn-attention">
+            <span class="chat-icon">
+                <i class="bi bi-chat-dots-fill"></i>
+            </span>
+
+            <span class="chat-btn-text">
+                <strong>Open Chat</strong>
+                <small>Connect & collaborate</small>
+            </span>
+
+            <span class="chat-new-badge">NEW</span>
+
+            <!-- <span class="chat-notification-dot"></span> -->
+
+            <i class="bi bi-arrow-up-right chat-arrow"></i>
         </a>
 
         <button class="outline-btn" (click)="load()">
             ↻ &nbsp; Refresh data
         </button>
+
     </div>
 </div>
-
 @if (error()) {
 <div class="alert-error">{{ error() }}</div>
 }

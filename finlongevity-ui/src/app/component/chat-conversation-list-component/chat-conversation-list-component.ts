@@ -15,9 +15,9 @@ import { FormsModule } from '@angular/forms';
 import {
   ChatConversation,
   ChatConversationService
-} from '../../../services/chat-conversation-service';
+} from '../../services/chat-conversation-service';
 
-import { ChatWebSocketService } from '../../../services/chat-web-socket-service';
+import { ChatWebSocketService } from '../../services/chat-web-socket-service';
 import { StompSubscription } from '@stomp/stompjs';
 
 interface ChatInboxEvent {

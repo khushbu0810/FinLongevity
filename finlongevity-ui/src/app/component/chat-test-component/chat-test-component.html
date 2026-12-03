@@ -4,6 +4,12 @@
     <header class="chat-header">
 
         <div class="chat-header-left">
+            <!-- BACK TO ALL CHATS -->
+            <button type="button" class="back-to-chats-btn" (click)="goBackToChats()" title="Back to all chats">
+
+                <i class="bi bi-arrow-left"></i>
+
+            </button>
 
             <!-- Avatar -->
             <div class="chat-avatar" [class.group-chat-avatar]="isGroupConversation()">

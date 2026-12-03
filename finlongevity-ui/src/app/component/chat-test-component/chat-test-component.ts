@@ -9,7 +9,7 @@ import {
   ViewChild
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -17,10 +17,10 @@ import { StompSubscription } from '@stomp/stompjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom, Subscription } from 'rxjs';
 
-import { ChatWebSocketService } from '../../../services/chat-web-socket-service';
-import { AuthService } from '../../../services/auth-service';
-import { environment } from '../../../../environments/environment';
-import { ChatConversationService, ChatGroupMember } from '../../../services/chat-conversation-service';
+import { ChatWebSocketService } from '../../services/chat-web-socket-service';
+import { AuthService } from '../../services/auth-service';
+import { environment } from '../../../environments/environment';
+import { ChatConversationService, ChatGroupMember } from '../../services/chat-conversation-service';
 
 
 interface ChatMessageResponse {
@@ -147,9 +147,12 @@ export class ChatTestComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private ngZone: NgZone,
     private conversationService: ChatConversationService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) { }
-
+  goBackToChats(): void {
+    this.location.back();
+  }
 
   // ==========================================
   // Component Initialization
