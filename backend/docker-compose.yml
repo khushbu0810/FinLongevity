@@ -44,6 +44,28 @@ services:
       - kafka-network
     restart: unless-stopped
 
+  eureka-discovery-server:
+    container_name: eureka-discovery-server
+    build:
+      context: .
+      dockerfile: eureka-discovery-server/Dockerfile
+    image: eureka-discovery-server:latest
+    ports:
+      - "8010:8010"
+    depends_on:
+      - kafka
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://gateway01.ap-southeast-1.prod.alicloud.tidbcloud.com:4000/test
+      SPRING_DATASOURCE_USERNAME: mzbQTLZR5eggo1T.root
+      SPRING_DATASOURCE_PASSWORD: jowJ78iVg2iad6Zr
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_SQL_INIT_MODE: always
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
+      KAFKA_TRUSTSTORE_PASSWORD: changeit
+    networks:
+      - kafka-network
+
 volumes:
   redis-data:
 

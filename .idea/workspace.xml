@@ -4,18 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="updated README.md">
-      <change beforePath="$PROJECT_DIR$/.idea/dbnavigator.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dbnavigator.xml" afterDir="false" />
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="added avien kafka in place of localhost.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/config/KafkaConsumerConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/config/KafkaConsumerConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/kafka/GoalPaymentStatusEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/kafka/GoalPaymentStatusEventListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/KafkaConsumerConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/KafkaConsumerConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/kafka/InvestmentPaymentStatusEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/kafka/InvestmentPaymentStatusEventListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/config/KafkaProducerConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/config/KafkaProducerConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/kafka/PaymentStatusEventPublisher.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/kafka/PaymentStatusEventPublisher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -83,7 +76,10 @@
     "Application.InvestmentServiceApplication.executor": "Run",
     "Application.PaymentServiceApplication.executor": "Run",
     "Application.ProviderProductServiceApplication.executor": "Run",
+    "Docker.backend.eureka-discovery-server: Compose Deployment.executor": "Run",
+    "Docker.backend.redis: Compose Deployment.executor": "Run",
     "Docker.backend: Compose Deployment.executor": "Run",
+    "Docker.eureka-discovery-server/Dockerfile.executor": "Run",
     "Maven.api-gateway [clean].executor": "Run",
     "Maven.api-gateway [install].executor": "Run",
     "Maven.backend [clean].executor": "Run",
@@ -102,7 +98,7 @@
     "git-widget-placeholder": "develop",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/projects/FinLongevity/backend/investment-service/src/main",
+    "last_opened_file_path": "C:/projects/FinLongevity/backend/eureka-discovery-server",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
@@ -112,11 +108,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\projects\FinLongevity\backend\eureka-discovery-server" />
       <recent name="C:\projects\FinLongevity\backend\investment-service\src\main" />
       <recent name="C:\projects\FinLongevity\backend\payment-service\src\main" />
       <recent name="C:\projects\FinLongevity\backend\customer-service\src\main\java\com\example\customer_service\config" />
       <recent name="C:\projects\FinLongevity\backend" />
-      <recent name="C:\projects\FinLongevity\backend\financial-engine-service\src\main\java\com\example\financial_engine_service\dto\debt" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\projects\FinLongevity\backend\goal-service\src\main\truststore" />
@@ -137,52 +133,13 @@
       <command value="mvn clean install" />
     </option>
   </component>
-  <component name="RunManager" selected="Application.GoalServiceApplication">
-    <configuration name="ConfigServerApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.config_server.ConfigServerApplication" />
-      <module name="config-server" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.example.config_server.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="CustomerServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.customer_service.CustomerServiceApplication" />
-      <module name="customer-service" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.example.customer_service.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
+  <component name="RunManager" selected="Docker.backend.eureka-discovery-server: Compose Deployment">
     <configuration name="GoalServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.example.goal_service.GoalServiceApplication" />
       <module name="goal-service" />
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="com.example.goal_service.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="IdentityServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.example.identity_service.IdentityServiceApplication" />
-      <module name="identity-service" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.example.identity_service.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -209,20 +166,60 @@
       </deployment>
       <method v="2" />
     </configuration>
+    <configuration default="true" type="docker-deploy" factoryName="dockerfile" temporary="true">
+      <deployment type="dockerfile" />
+      <method v="2" />
+    </configuration>
+    <configuration name="backend.eureka-discovery-server: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="eureka-discovery-server" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="backend/docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="backend.redis: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="redis" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="backend/docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="eureka-discovery-server/Dockerfile" type="docker-deploy" factoryName="dockerfile" temporary="true" server-name="Docker">
+      <deployment type="dockerfile">
+        <settings>
+          <option name="containerName" value="" />
+          <option name="contextFolderPath" value="backend" />
+          <option name="sourceFilePath" value="backend/eureka-discovery-server/Dockerfile" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
     <list>
       <item itemvalue="Application.GoalServiceApplication" />
       <item itemvalue="Application.PaymentServiceApplication" />
-      <item itemvalue="Application.CustomerServiceApplication" />
-      <item itemvalue="Application.ConfigServerApplication" />
-      <item itemvalue="Application.IdentityServiceApplication" />
+      <item itemvalue="Docker.backend.eureka-discovery-server: Compose Deployment" />
+      <item itemvalue="Docker.backend.redis: Compose Deployment" />
+      <item itemvalue="Docker.eureka-discovery-server/Dockerfile" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Docker.backend.eureka-discovery-server: Compose Deployment" />
+        <item itemvalue="Docker.backend.redis: Compose Deployment" />
+        <item itemvalue="Docker.eureka-discovery-server/Dockerfile" />
         <item itemvalue="Application.GoalServiceApplication" />
         <item itemvalue="Application.PaymentServiceApplication" />
-        <item itemvalue="Application.CustomerServiceApplication" />
-        <item itemvalue="Application.IdentityServiceApplication" />
-        <item itemvalue="Application.ConfigServerApplication" />
       </list>
     </recent_temporary>
   </component>
@@ -537,7 +534,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796318713372</updated>
     </task>
-    <option name="localTasksCounter" value="38" />
+    <task id="LOCAL-00038" summary="added avien kafka in place of localhost.">
+      <option name="closed" value="true" />
+      <created>1796552910286</created>
+      <option name="number" value="00038" />
+      <option name="presentableId" value="LOCAL-00038" />
+      <option name="project" value="LOCAL" />
+      <updated>1796552910286</updated>
+    </task>
+    <option name="localTasksCounter" value="39" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -552,7 +557,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="added employment and income sources for customer" />
     <MESSAGE value="added nominees for customer" />
     <MESSAGE value="added household and add members in customer's household" />
     <MESSAGE value="changes" />
@@ -577,6 +581,7 @@
     <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
     <MESSAGE value="updated README.md" />
-    <option name="LAST_COMMIT_MESSAGE" value="updated README.md" />
+    <MESSAGE value="added avien kafka in place of localhost." />
+    <option name="LAST_COMMIT_MESSAGE" value="added avien kafka in place of localhost." />
   </component>
 </project>
