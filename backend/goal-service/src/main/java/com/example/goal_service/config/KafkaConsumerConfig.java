@@ -4,8 +4,11 @@ package com.example.goal_service.config;
 import com.example.core.events.PaymentStatusEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.config.SaslConfigs;
+import org.apache.kafka.common.config.SslConfigs;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.Deserializer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.EnableKafka;
@@ -19,6 +22,28 @@ import java.util.Map;
 @Configuration
 @EnableKafka
 public class KafkaConsumerConfig {
+
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+
+    @Value("${spring.kafka.properties.security.protocol}")
+    private String securityProtocol;
+
+    @Value("${spring.kafka.properties.sasl.mechanism}")
+    private String saslMechanism;
+
+    @Value("${spring.kafka.properties.sasl.jaas.config}")
+    private String saslJaasConfig;
+
+    @Value("${spring.kafka.properties.ssl.truststore.location}")
+    private String truststoreLocation;
+
+    @Value("${spring.kafka.properties.ssl.truststore.password}")
+    private String truststorePassword;
+
+    @Value("${spring.kafka.properties.ssl.truststore.type}")
+    private String truststoreType;
+
 
     @Bean
     public ConsumerFactory<String, PaymentStatusEvent> paymentStatusConsumerFactory(
@@ -50,7 +75,7 @@ public class KafkaConsumerConfig {
 
         config.put(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                "localhost:9092");
+                bootstrapServers);
 
         config.put(
                 ConsumerConfig.GROUP_ID_CONFIG,
@@ -59,6 +84,38 @@ public class KafkaConsumerConfig {
         config.put(
                 ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
                 "earliest");
+
+        // SASL + SSL security
+        config.put(
+                "security.protocol",
+                securityProtocol
+        );
+
+        config.put(
+                SaslConfigs.SASL_MECHANISM,
+                saslMechanism
+        );
+
+        config.put(
+                SaslConfigs.SASL_JAAS_CONFIG,
+                saslJaasConfig
+        );
+
+        // Aiven CA truststore
+        config.put(
+                SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG,
+                truststoreLocation
+        );
+
+        config.put(
+                SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG,
+                truststorePassword
+        );
+
+        config.put(
+                SslConfigs.SSL_TRUSTSTORE_TYPE_CONFIG,
+                truststoreType
+        );
 
         return new DefaultKafkaConsumerFactory<>(
                 config,

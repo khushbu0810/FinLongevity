@@ -4,12 +4,19 @@ spring:
   config:
     import: configserver:http://localhost:8012
 
-#    ----------- KAFKA ----------  payment: producer
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
+      ssl.truststore.location: C:/projects/FinLongevity/backend/payment-service/src/main/truststore/kafka-truststore.jks
+      ssl.truststore.password: changeit
+      ssl.truststore.type: JKS
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
 
 # OpenAPI documentation
 springdoc:

@@ -20,6 +20,12 @@ public class GoalPaymentStatusEventListener {
         this.goalService = goalService;
     }
 
+
+    @PostConstruct
+    public void verifyListenerBean() {
+        log.info("GOAL PAYMENT KAFKA LISTENER BEAN CREATED");
+    }
+
     @KafkaListener(
             topics = "payment-status-events",
             groupId = "${spring.kafka.consumer.group-id:goal-service-group}"
@@ -27,18 +33,14 @@ public class GoalPaymentStatusEventListener {
     public void consume(PaymentStatusEvent event) {
 
         log.info(
-                "Received payment event: paymentId={}, businessReference={}, status={}",
+                "GOAL SERVICE RECEIVED KAFKA EVENT: paymentId={}, businessReference={}, businessType={}, status={}",
                 event.getPaymentId(),
                 event.getBusinessReference(),
+                event.getBusinessType(),
                 event.getStatus()
         );
 
         goalService.handlePaymentStatusEvent(event);
     }
 
-
-    @PostConstruct
-    public void verifyListenerBean() {
-        log.info("GOAL PAYMENT KAFKA LISTENER BEAN CREATED");
-    }
 }

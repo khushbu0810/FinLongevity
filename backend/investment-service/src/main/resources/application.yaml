@@ -6,7 +6,14 @@ spring:
 
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
+      ssl.truststore.location: C:/projects/FinLongevity/backend/investment-service/src/main/truststore/kafka-truststore.jks
+      ssl.truststore.password: changeit
+      ssl.truststore.type: JKS
     consumer:
       group-id: investment-service-group
       auto-offset-reset: earliest

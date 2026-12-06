@@ -2,6 +2,7 @@ package com.example.investment_service.kafka;
 
 import com.example.core.events.PaymentStatusEvent;
 import com.example.investment_service.service.InvestmentPaymentSettlementService;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -18,6 +19,11 @@ public class InvestmentPaymentStatusEventListener {
     public InvestmentPaymentStatusEventListener(
             InvestmentPaymentSettlementService settlementService) {
         this.settlementService = settlementService;
+    }
+
+    @PostConstruct
+    public void verifyListenerBean() {
+        log.info("Investment PAYMENT KAFKA LISTENER BEAN CREATED");
     }
 
     @KafkaListener(
