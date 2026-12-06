@@ -48,7 +48,7 @@ app:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8010/eureka
+      defaultZone: https://eureka-discovery-server-latest-2g01.onrender.com/eureka
 
 security:
   jwt:

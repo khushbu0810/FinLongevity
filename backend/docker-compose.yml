@@ -23,7 +23,7 @@ services:
     volumes:
       - C:/Users/kahlw_behzt3r/OneDrive/Desktop/volumes/finlongivity-volume:/var/lib/kafka/data
     networks:
-      - kafka-network
+      - internal-network
 
   redis:
     image: redis:7-alpine
@@ -41,7 +41,7 @@ services:
     volumes:
       - redis-data:/data
     networks:
-      - kafka-network
+      - internal-network
     restart: unless-stopped
 
   eureka-discovery-server:
@@ -52,23 +52,25 @@ services:
     image: eureka-discovery-server:latest
     ports:
       - "8010:8010"
-    depends_on:
-      - kafka
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://gateway01.ap-southeast-1.prod.alicloud.tidbcloud.com:4000/test
-      SPRING_DATASOURCE_USERNAME: mzbQTLZR5eggo1T.root
-      SPRING_DATASOURCE_PASSWORD: jowJ78iVg2iad6Zr
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "true"
-      SPRING_SQL_INIT_MODE: always
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
-      KAFKA_TRUSTSTORE_PASSWORD: changeit
     networks:
-      - kafka-network
+      - internal-network
+
+  config-server:
+    container_name: config-server
+    build:
+      context: .
+      dockerfile: config-server/Dockerfile
+    image: config-server:latest
+    depends_on:
+      - eureka-discovery-server
+    ports:
+      - "8012:8012"
+    networks:
+      - internal-network
 
 volumes:
   redis-data:
 
 networks:
-  kafka-network:
+  internal-network:
     driver: bridge

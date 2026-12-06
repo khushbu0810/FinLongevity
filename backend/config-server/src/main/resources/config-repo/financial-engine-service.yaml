@@ -20,7 +20,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8010/eureka
+      defaultZone: https://eureka-discovery-server-latest-2g01.onrender.com/eureka
 
 #  Setting	            Value	Purpose
 #  Failure threshold	50%	    Opens circuit when failures reach 50%
