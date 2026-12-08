@@ -14,26 +14,21 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.util.UriComponentsBuilder;
 
 @Configuration
 public class SecurityConfig {
 
     private final GatewayHeaderAuthenticationFilter gatewayHeaderAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
-    private final GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler;
 
     @Value("${app.frontend.base-url:http://localhost:4200}")
     private String frontendBaseUrl;
 
     public SecurityConfig(
             GatewayHeaderAuthenticationFilter gatewayHeaderAuthenticationFilter,
-            CustomUserDetailsService userDetailsService,
-            GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler
-    ) {
+            CustomUserDetailsService userDetailsService) {
         this.gatewayHeaderAuthenticationFilter = gatewayHeaderAuthenticationFilter;
         this.userDetailsService = userDetailsService;
-        this.googleOAuth2SuccessHandler = googleOAuth2SuccessHandler;
     }
 
     @Bean
@@ -91,20 +86,20 @@ public class SecurityConfig {
 
                 .authenticationProvider(authenticationProvider)
 
-                .oauth2Login(oauth2 -> oauth2
-                        .successHandler(googleOAuth2SuccessHandler)
-                        .failureHandler((request, response, exception) -> {
-
-                            String redirectUrl = UriComponentsBuilder
-                                    .fromUriString(frontendBaseUrl)
-                                    .path("/oauth/callback")
-                                    .queryParam("error", "google_auth_failed")
-                                    .build()
-                                    .toUriString();
-
-                            response.sendRedirect(redirectUrl);
-                        })
-                )
+//                .oauth2Login(oauth2 -> oauth2
+//                        .successHandler(googleOAuth2SuccessHandler)
+//                        .failureHandler((request, response, exception) -> {
+//
+//                            String redirectUrl = UriComponentsBuilder
+//                                    .fromUriString(frontendBaseUrl)
+//                                    .path("/oauth/callback")
+//                                    .queryParam("error", "google_auth_failed")
+//                                    .build()
+//                                    .toUriString();
+//
+//                            response.sendRedirect(redirectUrl);
+//                        })
+//                )
 
                 .addFilterBefore(
                         gatewayHeaderAuthenticationFilter,

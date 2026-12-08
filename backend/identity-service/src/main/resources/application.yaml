@@ -4,7 +4,7 @@ spring:
   server:
     forward-headers-strategy: framework
   config:
-    import: optional:configserver:http://localhost:8012
+    import: optional:configserver:https://config-server-latest-1-f2d6.onrender.com
 #    this import will load DB credentials from configServer yaml
 
 # OpenAPI documentation
@@ -22,7 +22,7 @@ eureka:
 
 logging:
   level:
-    org.springframework.security: TRACE
-    org.springframework.security.web: TRACE
+    org.springframework.security: INFO
+    org.springframework.security.web: INFO
     com.example.identity_service.config: DEBUG
     com.example.identity_service.controller: DEBUG
