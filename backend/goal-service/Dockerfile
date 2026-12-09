@@ -12,6 +12,8 @@ WORKDIR /app
 
 COPY --from=builder /app/goal-service/target/goal-service-0.0.1-SNAPSHOT.jar /app/app.jar
 
+COPY --from=builder /app/goal-service/src/main/truststore /app/truststore
+
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
