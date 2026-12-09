@@ -2,7 +2,7 @@ spring:
   application:
     name: insurance-service
   config:
-    import: configserver:http://localhost:8012
+    import: optional:configserver:https://config-server-latest-1-f2d6.onrender.com
 
 # OpenAPI documentation
 springdoc:
