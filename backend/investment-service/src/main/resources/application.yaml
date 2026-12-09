@@ -2,7 +2,7 @@ spring:
   application:
     name: investment-service
   config:
-    import: configserver:http://localhost:8012
+    import: optional:configserver:https://config-server-latest-1-f2d6.onrender.com
 
 
   kafka:
@@ -11,7 +11,7 @@ spring:
       security.protocol: SASL_SSL
       sasl.mechanism: PLAIN
       sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
-      ssl.truststore.location: C:/projects/FinLongevity/backend/investment-service/src/main/truststore/kafka-truststore.jks
+      ssl.truststore.location: /app/truststore/kafka-truststore.jks
       ssl.truststore.password: changeit
       ssl.truststore.type: JKS
     consumer:
