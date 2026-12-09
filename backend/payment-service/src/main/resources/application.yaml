@@ -2,7 +2,7 @@ spring:
   application:
     name: payment-service
   config:
-    import: configserver:http://localhost:8012
+    import: optional:configserver:https://config-server-latest-1-f2d6.onrender.com
 
   kafka:
     bootstrap-servers: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
@@ -10,7 +10,7 @@ spring:
       security.protocol: SASL_SSL
       sasl.mechanism: PLAIN
       sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
-      ssl.truststore.location: C:/projects/FinLongevity/backend/payment-service/src/main/truststore/kafka-truststore.jks
+      ssl.truststore.location: /app/truststore/kafka-truststore.jks
       ssl.truststore.password: changeit
       ssl.truststore.type: JKS
     producer:
