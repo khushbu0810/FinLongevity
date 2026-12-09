@@ -11,7 +11,7 @@ spring:
       security.protocol: SASL_SSL
       sasl.mechanism: PLAIN
       sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
-      ssl.truststore.location: file:/app/truststore/kafka-truststore.jks
+      ssl.truststore.location: /app/truststore/kafka-truststore.jks
       ssl.truststore.password: changeit
       ssl.truststore.type: JKS
     consumer:
