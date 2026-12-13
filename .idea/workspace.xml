@@ -4,17 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="DEPLOYED api-gateway">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="changed config-server url">
+      <change afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/java/com/example/eureka_discovery_server/controller/HealthController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/identity-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/identity-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/insurance-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/insurance-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -250,14 +243,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00005" summary="added health controller &amp; updated identity-yaml for DB url">
-      <option name="closed" value="true" />
-      <created>1793962042270</created>
-      <option name="number" value="00005" />
-      <option name="presentableId" value="LOCAL-00005" />
-      <option name="project" value="LOCAL" />
-      <updated>1793962042270</updated>
     </task>
     <task id="LOCAL-00006" summary="configured identity-service with apiGateway(Routes configuration)">
       <option name="closed" value="true" />
@@ -643,7 +628,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797145019202</updated>
     </task>
-    <option name="localTasksCounter" value="54" />
+    <task id="LOCAL-00054" summary="changed config-server url">
+      <option name="closed" value="true" />
+      <created>1797147616722</created>
+      <option name="number" value="00054" />
+      <option name="presentableId" value="LOCAL-00054" />
+      <option name="project" value="LOCAL" />
+      <updated>1797147616726</updated>
+    </task>
+    <option name="localTasksCounter" value="55" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -668,7 +661,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="backend + frontend chat system done" />
     <MESSAGE value="backend + frontend chat system last leg" />
     <MESSAGE value="backend + frontend chat system typing indictor + edit/delete message" />
     <MESSAGE value="issues fixes" />
@@ -693,6 +685,7 @@
     <MESSAGE value="added HealthController &amp; actuator/health endpoint to all services." />
     <MESSAGE value="added render urls in place of localhost" />
     <MESSAGE value="DEPLOYED api-gateway" />
-    <option name="LAST_COMMIT_MESSAGE" value="DEPLOYED api-gateway" />
+    <MESSAGE value="changed config-server url" />
+    <option name="LAST_COMMIT_MESSAGE" value="changed config-server url" />
   </component>
 </project>
