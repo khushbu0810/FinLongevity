@@ -30,7 +30,7 @@
       <module name="api-gateway" options="" />
       <module name="backend" options="" />
       <module name="config-server" options="" />
-      <module name="core" options="-parameters" />
+      <module name="core" options="" />
       <module name="customer-service" options="-parameters" />
       <module name="eureka-discovery-server" options="" />
       <module name="financial-engine-service" options="-parameters" />

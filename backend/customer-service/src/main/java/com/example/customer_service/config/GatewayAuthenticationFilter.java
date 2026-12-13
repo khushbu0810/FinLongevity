@@ -30,11 +30,15 @@ public class GatewayAuthenticationFilter extends OncePerRequestFilter {
 
         String uri = request.getRequestURI();
 
-        return uri.startsWith("/auth/health")
-                || uri.startsWith("/swagger-ui.html")
+        return uri.equals("/actuator/health")
+                || uri.startsWith("/actuator/health/")
+                || uri.startsWith("/health")
+                || uri.startsWith("/auth/health")
+                || uri.equals("/swagger-ui.html")
                 || uri.startsWith("/swagger-ui/")
                 || uri.startsWith("/v3/api-docs");
     }
+
 
     @Override
     protected void doFilterInternal(
@@ -46,11 +50,6 @@ public class GatewayAuthenticationFilter extends OncePerRequestFilter {
         String email = request.getHeader("X-Authenticated-User-Email");
         String userId = request.getHeader("X-Authenticated-User-Id");
         String role = request.getHeader("X-Authenticated-User-Role");
-        System.out.println("========== GATEWAY AUTH DEBUG ==========");
-        System.out.println("User ID: " + userId);
-        System.out.println("Email: " + email);
-        System.out.println("Role: " + role);
-        System.out.println("========================================");
         if (blank(userId) || blank(email) || blank(role)) {
             response.sendError(401, "Missing authenticated-user context. Access this service through the API Gateway.");
             return;

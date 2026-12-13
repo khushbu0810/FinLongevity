@@ -21,6 +21,8 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     "/swagger-ui.html",
+                    "/actuator/health",
+                    "/health",
                     "/swagger-ui/**",
                     "/v1/api-docs",
                     "/v1/api-docs/**",
