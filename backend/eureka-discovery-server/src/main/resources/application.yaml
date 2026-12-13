@@ -7,7 +7,8 @@ server:
 
 eureka:
   instance:
-    hostname: localhost
+    hostname: eureka-discovery-server-latest-2g01.onrender.com
+    prefer-ip-address: false
   client:
     register-with-eureka: false
     fetch-registry: false

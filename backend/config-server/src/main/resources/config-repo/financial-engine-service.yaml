@@ -2,6 +2,17 @@ server:
   port: 8088
 
 spring:
+  cache:
+    type: redis
+  data:
+    redis:
+      host: oriented-amoeba-250504.upstash.io
+      port: 6379
+      username: default
+      password: gQAAAAAAA9KIAAIgcDFkMTk2ODFiZjI5ODI0ZjQ4YTc3MDVmZTdlN2NjOWIzZA
+      ssl:
+        enabled: true
+      timeout: 5s
   datasource:
     url: jdbc:mysql://gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/test?sslMode=VERIFY_IDENTITY
     username: 35SAqj5cQhufUK6.root

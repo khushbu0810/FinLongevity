@@ -35,7 +35,7 @@ springdoc:
 
 services:
   payment:
-    base-url: http://localhost:8085
+    base-url: https://payment-service-latest-2oh1.onrender.com
 
 eureka:
   instance:

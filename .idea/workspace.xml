@@ -4,18 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="DEPLOYED insurance-service">
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="added HealthController &amp; actuator/health endpoint to all services.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/GatewayAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/GatewayAuthenticationFilter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/customer-service/src/main/java/com/example/customer_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/java/com/example/financial_engine_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/insurance-service/src/main/java/com/example/insurance_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/insurance-service/src/main/java/com/example/insurance_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/example/payment_service/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/financial-engine-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/financial-engine-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -134,11 +132,11 @@
       <recent name="C:\projects\FinLongevity\backend\api-gateway" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
-      <recent name="com.example.eureka_discovery_server" />
-      <recent name="com.example.provider_product_service.config" />
-      <recent name="com.example.insurance_service.service" />
+      <recent name="com.example.provider_product_service.controller" />
+      <recent name="com.example.payment_service.controller" />
+      <recent name="com.example.investment_service.controller" />
       <recent name="com.example.insurance_service.controller" />
-      <recent name="com.example.financial_engine_service.service" />
+      <recent name="com.example.goal_service.controller" />
     </key>
   </component>
   <component name="RunAnythingCache">
@@ -251,14 +249,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00002" summary="updated POM files for all services">
-      <option name="closed" value="true" />
-      <created>1793952998229</created>
-      <option name="number" value="00002" />
-      <option name="presentableId" value="LOCAL-00002" />
-      <option name="project" value="LOCAL" />
-      <updated>1793952998229</updated>
     </task>
     <task id="LOCAL-00003" summary="updated POM files for all services">
       <option name="closed" value="true" />
@@ -644,7 +634,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796791679806</updated>
     </task>
-    <option name="localTasksCounter" value="51" />
+    <task id="LOCAL-00051" summary="added HealthController &amp; actuator/health endpoint to all services.">
+      <option name="closed" value="true" />
+      <created>1797141813982</created>
+      <option name="number" value="00051" />
+      <option name="presentableId" value="LOCAL-00051" />
+      <option name="project" value="LOCAL" />
+      <updated>1797141813982</updated>
+    </task>
+    <option name="localTasksCounter" value="52" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -669,7 +667,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="implemented google auth 2.0 in backend and frontend" />
     <MESSAGE value="debugging google oAuth" />
     <MESSAGE value="backend websocket configuration done" />
     <MESSAGE value="backend + frontend chat system done" />
@@ -694,6 +691,7 @@
     <MESSAGE value="DEPLOYED investment-service" />
     <MESSAGE value="DEPLOYED payment-service" />
     <MESSAGE value="DEPLOYED insurance-service" />
-    <option name="LAST_COMMIT_MESSAGE" value="DEPLOYED insurance-service" />
+    <MESSAGE value="added HealthController &amp; actuator/health endpoint to all services." />
+    <option name="LAST_COMMIT_MESSAGE" value="added HealthController &amp; actuator/health endpoint to all services." />
   </component>
 </project>

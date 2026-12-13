@@ -293,9 +293,13 @@ spring:
             allowCredentials: true
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      timeout: 2s
+      host: oriented-amoeba-250504.upstash.io
+      port: 6379
+      username: default
+      password: gQAAAAAAA9KIAAIgcDFkMTk2ODFiZjI5ODI0ZjQ4YTc3MDVmZTdlN2NjOWIzZA
+      ssl:
+        enabled: true
+      timeout: 5s
 
 
 #SWAGGER UI CONFIGURATION
@@ -345,7 +349,7 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8010/eureka
+      defaultZone: https://eureka-discovery-server-latest-2g01.onrender.com/eureka
 
 security:
   jwt:
