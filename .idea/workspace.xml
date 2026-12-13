@@ -4,10 +4,20 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="changed config-server url">
-      <change afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/src/main/java/com/example/eureka_discovery_server/controller/HealthController.java" afterDir="false" />
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="added health controller to eureka-discovery server">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/eureka-discovery-server/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/customer-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/goal-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/goal-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/identity-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/insurance-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/insurance-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/investment-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/investment-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/payment-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/payment-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/start-all.ps1" beforeDir="false" afterPath="$PROJECT_DIR$/backend/start-all.ps1" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -103,7 +113,7 @@
     "git-widget-placeholder": "develop",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/projects/FinLongevity/backend/eureka-discovery-server/src/main/java/com/example/eureka_discovery_server",
+    "last_opened_file_path": "C:/projects/FinLongevity/backend/payment-service/src/main",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
@@ -113,11 +123,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\projects\FinLongevity\backend\payment-service\src\main" />
+      <recent name="C:\projects\FinLongevity\backend\investment-service\src\main" />
       <recent name="C:\projects\FinLongevity\backend\eureka-discovery-server\src\main\java\com\example\eureka_discovery_server" />
       <recent name="C:\projects\FinLongevity\backend\config-server\src\main\java\com\example\config_server" />
       <recent name="C:\projects\FinLongevity\backend\api-gateway" />
-      <recent name="C:\projects\FinLongevity\backend\insurance-service" />
-      <recent name="C:\projects\FinLongevity\backend\payment-service" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\projects\FinLongevity\backend\goal-service\src\main\truststore" />
@@ -243,14 +253,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00006" summary="configured identity-service with apiGateway(Routes configuration)">
-      <option name="closed" value="true" />
-      <created>1793969062342</created>
-      <option name="number" value="00006" />
-      <option name="presentableId" value="LOCAL-00006" />
-      <option name="project" value="LOCAL" />
-      <updated>1793969062342</updated>
     </task>
     <task id="LOCAL-00007" summary="added user registration and login in identity service &amp; protected current-user endpoint">
       <option name="closed" value="true" />
@@ -636,7 +638,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797147616726</updated>
     </task>
-    <option name="localTasksCounter" value="55" />
+    <task id="LOCAL-00055" summary="added health controller to eureka-discovery server">
+      <option name="closed" value="true" />
+      <created>1797148763084</created>
+      <option name="number" value="00055" />
+      <option name="presentableId" value="LOCAL-00055" />
+      <option name="project" value="LOCAL" />
+      <updated>1797148763085</updated>
+    </task>
+    <option name="localTasksCounter" value="56" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -661,7 +671,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="backend + frontend chat system last leg" />
     <MESSAGE value="backend + frontend chat system typing indictor + edit/delete message" />
     <MESSAGE value="issues fixes" />
     <MESSAGE value="group chat backend implemented" />
@@ -686,6 +695,7 @@
     <MESSAGE value="added render urls in place of localhost" />
     <MESSAGE value="DEPLOYED api-gateway" />
     <MESSAGE value="changed config-server url" />
-    <option name="LAST_COMMIT_MESSAGE" value="changed config-server url" />
+    <MESSAGE value="added health controller to eureka-discovery server" />
+    <option name="LAST_COMMIT_MESSAGE" value="added health controller to eureka-discovery server" />
   </component>
 </project>

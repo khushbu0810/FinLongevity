@@ -6,11 +6,11 @@ spring:
 
 
   kafka:
-    bootstrap-servers: finlongivity-kafka-finlongivity.g.aivencloud.com:28819
+    bootstrap-servers: kafka-finlongivity.h.aivencloud.com:28819
     properties:
       security.protocol: SASL_SSL
       sasl.mechanism: PLAIN
-      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_PB6nIvzW0h74SjmfT9M";
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="avnadmin" password="AVNS_sSmS7NObxR-NyL_57p_";
       ssl.truststore.location: /app/truststore/kafka-truststore.jks
       ssl.truststore.password: changeit
       ssl.truststore.type: JKS
