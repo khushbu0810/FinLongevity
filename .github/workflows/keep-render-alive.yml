@@ -1,0 +1,43 @@
+
+name: Keep FinLongevity Render Services Alive
+
+on:
+  schedule:
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Ping all Render services
+        shell: bash
+        run: |
+          urls=(
+            "https://payment-service-latest-2oh1.onrender.com/actuator/health"
+            "https://customer-service-latest-35gx.onrender.com/actuator/health"
+            "https://config-server-latest-uhq5.onrender.com/actuator/health"
+            "https://insurance-service-latest.onrender.com/actuator/health"
+            "https://investment-service-latest.onrender.com/actuator/health"
+            "https://provider-product-service-latest.onrender.com/actuator/health"
+            "https://goal-service-latest.onrender.com/actuator/health"
+            "https://identity-service-latest-wico.onrender.com/actuator/health"
+            "https://eureka-discovery-server-latest-2g01.onrender.com/actuator/health"
+            "https://api-gateway-latest-4ynu.onrender.com/actuator/health"
+          )
+
+          for url in "${urls[@]}"; do
+            echo "--------------------------------------"
+            echo "Checking: $url"
+
+            curl -L -sS \
+              --max-time 120 \
+              -o /tmp/health-response.txt \
+              -w "HTTP Status: %{http_code}\n" \
+              "$url" || echo "Request failed"
+
+            cat /tmp/health-response.txt 2>/dev/null || true
+            echo ""
+          done
