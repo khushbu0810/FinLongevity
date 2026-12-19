@@ -281,6 +281,7 @@ spring:
           '[/**]':
             allowedOrigins:
               - "http://localhost:4200"
+              - "https://finlongivity-60ahead.netlify.app/"
             allowedMethods:
               - GET
               - POST

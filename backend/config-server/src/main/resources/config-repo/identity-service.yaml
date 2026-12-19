@@ -48,7 +48,7 @@ spring:
 
 app:
   frontend:
-    base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
+    base-url: ${FRONTEND_BASE_URL:https://finlongivity-60ahead.netlify.app/}
 
 eureka:
   client:

@@ -38,7 +38,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.addEndpoint("/api/customers/ws-chat")
                 .addInterceptors(handshakeInterceptor)
                 .setHandshakeHandler(handshakeHandler)
-                .setAllowedOrigins("http://localhost:4200");
+                .setAllowedOrigins("https://finlongivity-60ahead.netlify.app/");
     }
 
     @Override

@@ -25,7 +25,7 @@ public class GoogleOAuth2SuccessHandler
     private final GoogleOAuthUserService googleOAuthUserService;
     private final OAuthLoginCodeService oauthLoginCodeService;
 
-    @Value("${app.frontend.base-url:http://localhost:4200}")
+    @Value("${app.frontend.base-url:https://finlongivity-60ahead.netlify.app/}")
     private String frontendBaseUrl;
 
     @Override
