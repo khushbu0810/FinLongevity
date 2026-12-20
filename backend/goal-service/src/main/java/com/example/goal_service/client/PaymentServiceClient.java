@@ -15,7 +15,8 @@ public class PaymentServiceClient {
     private final RestClient restClient;
 
     public PaymentServiceClient(
-            @Value("${services.payment.base-url:https://payment-service-latest-2oh1.onrender.com}")
+//            @Value("${services.payment.base-url:https://payment-service-latest-2oh1.onrender.com}")
+            @Value("${services.payment.base-url:http://localhost:8085}")
             String paymentServiceUrl) {
 
         this.restClient = RestClient.builder()

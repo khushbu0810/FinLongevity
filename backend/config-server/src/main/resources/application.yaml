@@ -15,7 +15,8 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: https://eureka-discovery-server-latest-2g01.onrender.com/eureka
+#      defaultZone: https://eureka-discovery-server-latest-2g01.onrender.com/eureka
+      defaultZone: http://localhost:8010/eureka
 
 management:
   endpoints:

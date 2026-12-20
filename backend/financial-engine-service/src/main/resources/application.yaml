@@ -2,7 +2,8 @@ spring:
   application:
     name: financial-engine-service
   config:
-    import: optional:configserver:https://config-server-latest-uhq5.onrender.com
+#    import: optional:configserver:https://config-server-latest-uhq5.onrender.com
+    import: optional:configserver:http://localhost:8012
 
 # OpenAPI documentation
 springdoc:
@@ -19,6 +20,8 @@ eureka:
 
 services:
   customer:
-    base-url: https://customer-service-latest-35gx.onrender.com
+#    base-url: https://customer-service-latest-35gx.onrender.com
+    base-url: http://localhost:10000
   investment:
-    base-url: https://investment-service-latest.onrender.com
+#    base-url: https://investment-service-latest.onrender.com
+    base-url: http://localhost:8084

@@ -21,7 +21,8 @@ public class SecurityConfig {
     private final GatewayHeaderAuthenticationFilter gatewayHeaderAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
 
-    @Value("${app.frontend.base-url:https://finlongivity-60ahead.netlify.app/}")
+//    @Value("${app.frontend.base-url:https://finlongivity-60ahead.netlify.app/}")
+    @Value("${app.frontend.base-url:http://localhost:4200/}")
     private String frontendBaseUrl;
 
     public SecurityConfig(

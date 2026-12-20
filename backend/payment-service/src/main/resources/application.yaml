@@ -2,7 +2,8 @@ spring:
   application:
     name: payment-service
   config:
-    import: optional:configserver:https://config-server-latest-uhq5.onrender.com
+#    import: optional:configserver:https://config-server-latest-uhq5.onrender.com
+    import: optional:configserver:http://localhost:8012
 
   kafka:
     bootstrap-servers: kafka-finlongivity.h.aivencloud.com:28819
