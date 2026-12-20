@@ -4,7 +4,7 @@ spring:
   server:
     forward-headers-strategy: framework
   config:
-    import: optional:configserver:https://config-server-latest-uhq5.onrender.com
+    import: optional:configserver:https://config-server-latest-1rj7.onrender.com
 #    this import will load DB credentials from configServer yaml
 
 # OpenAPI documentation
@@ -18,7 +18,16 @@ springdoc:
 
 eureka:
   instance:
-    prefer-ip-address: true
+    hostname: identity-service-latest-x60e.onrender.com
+    prefer-ip-address: false
+    non-secure-port-enabled: false
+    secure-port-enabled: true
+    secure-port: 443
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: https://eureka-discovery-server-latest-4it5.onrender.com/eureka/
 
 logging:
   level:
