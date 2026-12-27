@@ -18,7 +18,14 @@ spring:
       enabled: true
 
 eureka:
+  instance:
+    prefer-ip-address: false
+    non-secure-port-enabled: false
+    secure-port-enabled: true
+    secure-port: 443
   client:
+    register-with-eureka: true
+    fetch-registry: true
     service-url:
       defaultZone: https://eureka-discovery-server-latest-4it5.onrender.com/eureka
 
