@@ -15,7 +15,7 @@ springdoc:
 
 eureka:
   instance:
-    hostname:
+    hostname: provider-product-service-latest-mwva.onrender.com
     prefer-ip-address: false
     non-secure-port-enabled: false
     secure-port-enabled: true

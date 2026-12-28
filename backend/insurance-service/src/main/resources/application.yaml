@@ -15,7 +15,7 @@ springdoc:
 
 eureka:
   instance:
-    hostname:
+    hostname: insurance-service-latest-u5pk.onrender.com
     prefer-ip-address: false
     non-secure-port-enabled: false
     secure-port-enabled: true
