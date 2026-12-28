@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="urls for DEPLOY RUN - goal/investment/payment">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="urls for DEPLOY RUN - insurance/providerProduct">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/insurance-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/insurance-service/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -242,14 +241,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00011" summary="added nominees for customer">
-      <option name="closed" value="true" />
-      <created>1794056397461</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1794056397462</updated>
     </task>
     <task id="LOCAL-00012" summary="added household and add members in customer's household">
       <option name="closed" value="true" />
@@ -635,7 +626,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798428838075</updated>
     </task>
-    <option name="localTasksCounter" value="60" />
+    <task id="LOCAL-00060" summary="urls for DEPLOY RUN - insurance/providerProduct">
+      <option name="closed" value="true" />
+      <created>1798430507338</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1798430507339</updated>
+    </task>
+    <option name="localTasksCounter" value="61" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -660,7 +659,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
     <MESSAGE value="updated README.md" />
     <MESSAGE value="added avien kafka in place of localhost." />
@@ -685,6 +683,7 @@
     <MESSAGE value="urls for DEPLOY RUN - eureka/config/gateway/identity" />
     <MESSAGE value="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct" />
     <MESSAGE value="urls for DEPLOY RUN - goal/investment/payment" />
-    <option name="LAST_COMMIT_MESSAGE" value="urls for DEPLOY RUN - goal/investment/payment" />
+    <MESSAGE value="urls for DEPLOY RUN - insurance/providerProduct" />
+    <option name="LAST_COMMIT_MESSAGE" value="urls for DEPLOY RUN - insurance/providerProduct" />
   </component>
 </project>

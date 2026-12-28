@@ -23,7 +23,7 @@ public class OpenApiConfig {
                         .version("1.0.0"))
                 .servers(List.of(
                         new Server()
-                                .url("http://localhost:8082")
+                                .url("https://api-gateway-latest-850p.onrender.com")
                                 .description("API Gateway -> Provider product Service")
                 ))
                 .components(new Components()
