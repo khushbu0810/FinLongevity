@@ -4,8 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="urls for DEPLOY RUN - insurance/providerProduct">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="backend + frontend deployed.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/java/com/example/api_gateway/config/CorsConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/java/com/example/api_gateway/config/CorsConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,55 +62,55 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.ApiGatewayApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ConfigServerApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.CustomerServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.EurekaDiscoveryServerApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FinancialEngineServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GoalServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.IdentityServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.InsuranceServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.InvestmentServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.PaymentServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ProviderProductServiceApplication.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend.config-server: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend.eureka-discovery-server: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend.identity-service: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.backend: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.config-server/Dockerfile.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.eureka-discovery-server/Dockerfile.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.identity-service.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.identity-service/Dockerfile.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.api-gateway [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.api-gateway [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.backend [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.config-server [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.config-server [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [clean,install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.finlongevity-backend [site].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/deployRun&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/projects/FinLongevity/backend/payment-service/src/main&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.ApiGatewayApplication.executor": "Run",
+    "Application.ConfigServerApplication.executor": "Run",
+    "Application.CustomerServiceApplication.executor": "Run",
+    "Application.EurekaDiscoveryServerApplication.executor": "Run",
+    "Application.FinancialEngineServiceApplication.executor": "Run",
+    "Application.GoalServiceApplication.executor": "Run",
+    "Application.IdentityServiceApplication.executor": "Run",
+    "Application.InsuranceServiceApplication.executor": "Run",
+    "Application.InvestmentServiceApplication.executor": "Run",
+    "Application.PaymentServiceApplication.executor": "Run",
+    "Application.ProviderProductServiceApplication.executor": "Run",
+    "Docker.backend.config-server: Compose Deployment.executor": "Run",
+    "Docker.backend.eureka-discovery-server: Compose Deployment.executor": "Run",
+    "Docker.backend.identity-service: Compose Deployment.executor": "Run",
+    "Docker.backend.redis: Compose Deployment.executor": "Run",
+    "Docker.backend: Compose Deployment.executor": "Run",
+    "Docker.config-server/Dockerfile.executor": "Run",
+    "Docker.eureka-discovery-server/Dockerfile.executor": "Run",
+    "Docker.identity-service.executor": "Run",
+    "Docker.identity-service/Dockerfile.executor": "Run",
+    "Maven.api-gateway [clean].executor": "Run",
+    "Maven.api-gateway [install].executor": "Run",
+    "Maven.backend [clean].executor": "Run",
+    "Maven.config-server [clean].executor": "Run",
+    "Maven.config-server [install].executor": "Run",
+    "Maven.finlongevity-backend [clean,install].executor": "Run",
+    "Maven.finlongevity-backend [clean].executor": "Run",
+    "Maven.finlongevity-backend [install].executor": "Run",
+    "Maven.finlongevity-backend [site].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "feature/deployRun",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/projects/FinLongevity/backend/payment-service/src/main",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\projects\FinLongevity\backend\payment-service\src\main" />
@@ -211,19 +213,19 @@
       <method v="2" />
     </configuration>
     <list>
-      <item itemvalue="Docker.identity-service" />
-      <item itemvalue="Docker.backend.identity-service: Compose Deployment" />
-      <item itemvalue="Docker.identity-service/Dockerfile" />
       <item itemvalue="Docker.backend.config-server: Compose Deployment" />
+      <item itemvalue="Docker.backend.identity-service: Compose Deployment" />
       <item itemvalue="Docker.config-server/Dockerfile" />
+      <item itemvalue="Docker.identity-service" />
+      <item itemvalue="Docker.identity-service/Dockerfile" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Docker.identity-service/Dockerfile" />
-        <item itemvalue="Docker.identity-service" />
-        <item itemvalue="Docker.backend.identity-service: Compose Deployment" />
-        <item itemvalue="Docker.backend.config-server: Compose Deployment" />
         <item itemvalue="Docker.config-server/Dockerfile" />
+        <item itemvalue="Docker.backend.config-server: Compose Deployment" />
+        <item itemvalue="Docker.identity-service/Dockerfile" />
+        <item itemvalue="Docker.backend.identity-service: Compose Deployment" />
+        <item itemvalue="Docker.identity-service" />
       </list>
     </recent_temporary>
   </component>
@@ -241,6 +243,30 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
+    </task>
+    <task id="LOCAL-00009" summary="set up customer service on euraka client and also fetched db credentials using config server">
+      <option name="closed" value="true" />
+      <created>1794033176497</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1794033176498</updated>
+    </task>
+    <task id="LOCAL-00010" summary="added employment and income sources for customer">
+      <option name="closed" value="true" />
+      <created>1794042309562</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1794042309562</updated>
+    </task>
+    <task id="LOCAL-00011" summary="added nominees for customer">
+      <option name="closed" value="true" />
+      <created>1794056397461</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1794056397462</updated>
     </task>
     <task id="LOCAL-00012" summary="added household and add members in customer's household">
       <option name="closed" value="true" />
@@ -602,39 +628,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797156483991</updated>
     </task>
-    <task id="LOCAL-00057" summary="urls for DEPLOY RUN - eureka/config/gateway/identity">
+    <task id="LOCAL-00057" summary="backend + frontend deployed.">
       <option name="closed" value="true" />
-      <created>1797773756512</created>
+      <created>1797663917973</created>
       <option name="number" value="00057" />
       <option name="presentableId" value="LOCAL-00057" />
       <option name="project" value="LOCAL" />
-      <updated>1797773756512</updated>
+      <updated>1797663917974</updated>
     </task>
-    <task id="LOCAL-00058" summary="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct">
-      <option name="closed" value="true" />
-      <created>1798381545971</created>
-      <option name="number" value="00058" />
-      <option name="presentableId" value="LOCAL-00058" />
-      <option name="project" value="LOCAL" />
-      <updated>1798381545972</updated>
-    </task>
-    <task id="LOCAL-00059" summary="urls for DEPLOY RUN - goal/investment/payment">
-      <option name="closed" value="true" />
-      <created>1798428838074</created>
-      <option name="number" value="00059" />
-      <option name="presentableId" value="LOCAL-00059" />
-      <option name="project" value="LOCAL" />
-      <updated>1798428838075</updated>
-    </task>
-    <task id="LOCAL-00060" summary="urls for DEPLOY RUN - insurance/providerProduct">
-      <option name="closed" value="true" />
-      <created>1798430507338</created>
-      <option name="number" value="00060" />
-      <option name="presentableId" value="LOCAL-00060" />
-      <option name="project" value="LOCAL" />
-      <updated>1798430507339</updated>
-    </task>
-    <option name="localTasksCounter" value="61" />
+    <option name="localTasksCounter" value="58" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -659,6 +661,9 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
+    <MESSAGE value="group chat backend implemented" />
+    <MESSAGE value="group chat frontend implemented" />
+    <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
     <MESSAGE value="updated README.md" />
     <MESSAGE value="added avien kafka in place of localhost." />
@@ -680,10 +685,7 @@
     <MESSAGE value="changed config-server url" />
     <MESSAGE value="added health controller to eureka-discovery server" />
     <MESSAGE value="updated server port and kafka configs" />
-    <MESSAGE value="urls for DEPLOY RUN - eureka/config/gateway/identity" />
-    <MESSAGE value="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct" />
-    <MESSAGE value="urls for DEPLOY RUN - goal/investment/payment" />
-    <MESSAGE value="urls for DEPLOY RUN - insurance/providerProduct" />
-    <option name="LAST_COMMIT_MESSAGE" value="urls for DEPLOY RUN - insurance/providerProduct" />
+    <MESSAGE value="backend + frontend deployed." />
+    <option name="LAST_COMMIT_MESSAGE" value="backend + frontend deployed." />
   </component>
 </project>

@@ -282,6 +282,7 @@
               allowedOrigins:
                 - "http://localhost:4200"
                 - "https://finlongivity-60ahead.netlify.app/"
+                - "https://provider-product-service-latest-mwva.onrender.com"
               allowedMethods:
                 - GET
                 - POST
