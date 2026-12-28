@@ -29,7 +29,7 @@ springdoc:
 
 eureka:
   instance:
-    hostname:
+    hostname: payment-service-latest-uo5l.onrender.com
     prefer-ip-address: false
     non-secure-port-enabled: false
     secure-port-enabled: true

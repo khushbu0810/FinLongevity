@@ -35,11 +35,11 @@ springdoc:
 
 services:
   payment:
-    base-url: https://payment-service-latest-2oh1.onrender.com
+    base-url: https://payment-service-latest-uo5l.onrender.com
 
 eureka:
   instance:
-    hostname:
+    hostname: goal-service-latest-pak5.onrender.com
     prefer-ip-address: false
     non-secure-port-enabled: false
     secure-port-enabled: true

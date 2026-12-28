@@ -4,16 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="urls for DEPLOY RUN - eureka/config/gateway/identity">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/financial-engine-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/goal-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/goal-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/insurance-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/insurance-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/investment-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/investment-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/payment-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/payment-service.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config-server/src/main/resources/config-repo/product-provider-service.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/client/PaymentServiceClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/client/PaymentServiceClient.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/layout/layout.html" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/layout/layout.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -249,14 +244,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00009" summary="set up customer service on euraka client and also fetched db credentials using config server">
-      <option name="closed" value="true" />
-      <created>1794033176497</created>
-      <option name="number" value="00009" />
-      <option name="presentableId" value="LOCAL-00009" />
-      <option name="project" value="LOCAL" />
-      <updated>1794033176498</updated>
     </task>
     <task id="LOCAL-00010" summary="added employment and income sources for customer">
       <option name="closed" value="true" />
@@ -642,7 +629,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797773756512</updated>
     </task>
-    <option name="localTasksCounter" value="58" />
+    <task id="LOCAL-00058" summary="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct">
+      <option name="closed" value="true" />
+      <created>1798381545971</created>
+      <option name="number" value="00058" />
+      <option name="presentableId" value="LOCAL-00058" />
+      <option name="project" value="LOCAL" />
+      <updated>1798381545972</updated>
+    </task>
+    <option name="localTasksCounter" value="59" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -667,7 +662,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="group chat backend implemented" />
     <MESSAGE value="group chat frontend implemented" />
     <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
@@ -692,6 +686,7 @@
     <MESSAGE value="added health controller to eureka-discovery server" />
     <MESSAGE value="updated server port and kafka configs" />
     <MESSAGE value="urls for DEPLOY RUN - eureka/config/gateway/identity" />
-    <option name="LAST_COMMIT_MESSAGE" value="urls for DEPLOY RUN - eureka/config/gateway/identity" />
+    <MESSAGE value="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct" />
+    <option name="LAST_COMMIT_MESSAGE" value="urls for DEPLOY RUN - goal/insurance/investment/payment/providerProduct" />
   </component>
 </project>
