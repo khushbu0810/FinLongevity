@@ -3,6 +3,7 @@ package com.example.provider_product_service.dto.provider;
 import com.example.provider_product_service.model.provider.ProviderStatus;
 import com.example.provider_product_service.model.provider.ProviderType;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -19,4 +20,4 @@ public record ProviderResponse(
         String description,
         Instant createdAt,
         Instant updatedAt
-) {}
+) implements Serializable {}

@@ -3,6 +3,7 @@ package com.example.provider_product_service.dto.product;
 import com.example.provider_product_service.model.product.ProductStatus;
 import com.example.provider_product_service.model.product.ProductType;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -22,4 +23,4 @@ public record ProductResponse(
         boolean featured,
         Instant createdAt,
         Instant updatedAt
-) {}
+) implements Serializable {}
