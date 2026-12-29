@@ -19,7 +19,7 @@ public interface FinancialGoalRepository extends JpaRepository<FinancialGoal, UU
 
     @Query(value = """
     SELECT *
-    FROM financial_goal
+    FROM financial_goals
     WHERE id = :goalId
     FOR UPDATE
     """, nativeQuery = true)

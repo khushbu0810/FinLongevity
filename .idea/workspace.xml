@@ -4,11 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="provider product serializable FIX.">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="PROVIDERPRODUCT / GOAL - PAYMENT kafka mismatch FIX.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/FinancialGoalRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/FinancialGoalRepository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/GoalContributionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/GoalContributionRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/repository/InvestmentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/repository/InvestmentRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.css" beforeDir="false" afterPath="$PROJECT_DIR$/finlongevity-ui/src/app/component/investment-component/investment-component.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -244,14 +244,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00011" summary="added nominees for customer">
-      <option name="closed" value="true" />
-      <created>1794056397461</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1794056397462</updated>
     </task>
     <task id="LOCAL-00012" summary="added household and add members in customer's household">
       <option name="closed" value="true" />
@@ -637,7 +629,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798512890324</updated>
     </task>
-    <option name="localTasksCounter" value="60" />
+    <task id="LOCAL-00060" summary="PROVIDERPRODUCT / GOAL - PAYMENT kafka mismatch FIX.">
+      <option name="closed" value="true" />
+      <created>1798516055239</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1798516055239</updated>
+    </task>
+    <option name="localTasksCounter" value="61" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -662,7 +662,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
     <MESSAGE value="updated README.md" />
     <MESSAGE value="added avien kafka in place of localhost." />
@@ -687,6 +686,7 @@
     <MESSAGE value="backend + frontend deployed." />
     <MESSAGE value="resolved cors URL for providerProduct service" />
     <MESSAGE value="provider product serializable FIX." />
-    <option name="LAST_COMMIT_MESSAGE" value="provider product serializable FIX." />
+    <MESSAGE value="PROVIDERPRODUCT / GOAL - PAYMENT kafka mismatch FIX." />
+    <option name="LAST_COMMIT_MESSAGE" value="PROVIDERPRODUCT / GOAL - PAYMENT kafka mismatch FIX." />
   </component>
 </project>

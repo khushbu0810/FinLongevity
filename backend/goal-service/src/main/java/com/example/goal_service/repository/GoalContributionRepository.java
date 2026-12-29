@@ -29,7 +29,7 @@ public interface GoalContributionRepository
 
     @Query(value = """
     SELECT *
-    FROM goal_contribution
+    FROM goal_contributions
     WHERE id = :contributionId
     FOR UPDATE
     """, nativeQuery = true)
