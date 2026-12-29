@@ -15,4 +15,13 @@ export class Layout {
     return (this.auth.currentUser()?.fullName || 'FL').split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
   }
   logout(): void { this.auth.logout(); this.router.navigate(['/login']); }
+  mobileMenuOpen = false;
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
 }

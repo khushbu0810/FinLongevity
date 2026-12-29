@@ -1,7 +1,7 @@
 <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" [class.mobile-open]="mobileMenuOpen">
 
-        <a class="brand" routerLink="/dashboard">
+        <a class="brand" routerLink="/dashboard" (click)="closeMobileMenu()">
             <span class="brand-mark">F</span>
             <span>
                 finlongevity
@@ -9,8 +9,8 @@
             </span>
         </a>
 
-        <nav>
-            <!-- WORKSPACE -->
+        <nav class="sidebar-nav" (click)="closeMobileMenu()">
+
             <div class="nav-label">WORKSPACE</div>
 
             <a routerLink="/dashboard" routerLinkActive="active">
@@ -21,7 +21,6 @@
                 <span>✉</span> Messages
             </a>
 
-            <!-- PERSONAL & FAMILY -->
             <div class="nav-label">PERSONAL & FAMILY</div>
 
             <a routerLink="/profile" routerLinkActive="active">
@@ -36,7 +35,6 @@
                 <span>♡</span> Nominees
             </a>
 
-            <!-- INCOME & EXPENSES -->
             <div class="nav-label">INCOME & EXPENSES</div>
 
             <a routerLink="/income" routerLinkActive="active">
@@ -51,7 +49,6 @@
                 <span>↘</span> Expenses
             </a>
 
-            <!-- FINANCIAL POSITION -->
             <div class="nav-label">FINANCIAL POSITION</div>
 
             <a routerLink="/assets" routerLinkActive="active">
@@ -62,7 +59,6 @@
                 <span>▤</span> Liabilities
             </a>
 
-            <!-- WEALTH MANAGEMENT -->
             <div class="nav-label">WEALTH MANAGEMENT</div>
 
             <a routerLink="/investments" routerLinkActive="active">
@@ -85,14 +81,12 @@
                 <span>⇄</span> Payments
             </a>
 
-            <!-- PROTECTION -->
             <div class="nav-label">PROTECTION</div>
 
             <a routerLink="/insurance" routerLinkActive="active">
                 <span>♡</span> Insurance
             </a>
 
-            <!-- FINANCIAL INTELLIGENCE -->
             <div class="nav-label">FINANCIAL INTELLIGENCE</div>
 
             <a routerLink="/financial-engine" routerLinkActive="active">
@@ -102,10 +96,6 @@
         </nav>
 
         <div class="sidebar-bottom">
-            <div class="help-card">
-                <strong>Planning for tomorrow?</strong>
-                <p>Your financial journey starts with clarity.</p>
-            </div>
 
             <button class="logout" (click)="logout()">
                 ↪ &nbsp; Sign out
@@ -114,8 +104,23 @@
 
     </aside>
 
+    @if (mobileMenuOpen) {
+    <button type="button" class="mobile-nav-backdrop" aria-label="Close navigation" (click)="closeMobileMenu()">
+    </button>
+    }
+
     <main class="main-area">
+
         <header class="topbar">
+
+            <button type="button" class="mobile-menu-toggle" (click)="toggleMobileMenu()"
+                [attr.aria-expanded]="mobileMenuOpen" aria-label="Toggle navigation menu">
+
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
             <div class="breadcrumb">
                 Workspace <span>/</span>
                 <strong>Financial overview</strong>
@@ -124,14 +129,17 @@
             <div class="top-actions">
                 <span class="status-dot"></span>
                 <span class="user-avatar">{{ initials }}</span>
+
                 <span class="user-name">
                     {{ auth.currentUser()?.fullName || 'My account' }}
                 </span>
             </div>
+
         </header>
 
         <section class="page-content">
             <router-outlet />
         </section>
+
     </main>
 </div>
