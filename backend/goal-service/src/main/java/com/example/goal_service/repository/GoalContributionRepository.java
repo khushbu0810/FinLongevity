@@ -3,9 +3,7 @@ package com.example.goal_service.repository;
 
 import com.example.goal_service.model.GoalContribution;
 import com.example.goal_service.model.GoalContributionStatus;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -29,11 +27,12 @@ public interface GoalContributionRepository
     List<GoalContribution> findAllByGoalIdAndStatusOrderByCreatedAtDesc(
             UUID goalId, GoalContributionStatus status);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            SELECT c FROM GoalContribution c
-            WHERE c.id = :contributionId
-            """)
+    @Query(value = """
+    SELECT *
+    FROM goal_contribution
+    WHERE id = :contributionId
+    FOR UPDATE
+    """, nativeQuery = true)
     Optional<GoalContribution> findByIdForUpdate(
             @Param("contributionId") UUID contributionId);
 }

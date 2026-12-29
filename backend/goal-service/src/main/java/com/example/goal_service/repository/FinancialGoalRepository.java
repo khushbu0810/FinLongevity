@@ -2,9 +2,7 @@ package com.example.goal_service.repository;
 
 import com.example.goal_service.model.FinancialGoal;
 import com.example.goal_service.model.GoalStatus;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,11 +17,12 @@ public interface FinancialGoalRepository extends JpaRepository<FinancialGoal, UU
 
     List<FinancialGoal> findAllByOwnerUserIdAndStatusOrderByCreatedAtDesc(Long ownerUserId, GoalStatus status);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-        SELECT g FROM FinancialGoal g
-        WHERE g.id = :goalId
-        """)
+    @Query(value = """
+    SELECT *
+    FROM financial_goal
+    WHERE id = :goalId
+    FOR UPDATE
+    """, nativeQuery = true)
     Optional<FinancialGoal> findByIdForUpdate(
             @Param("goalId") UUID goalId);
 

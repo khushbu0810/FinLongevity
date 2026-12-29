@@ -4,10 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="resolved cors URL for providerProduct service">
+    <list default="true" id="513e44c1-a9d4-44c4-9532-3823f080fbcd" name="Changes" comment="provider product serializable FIX.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/dto/product/ProductResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/dto/product/ProductResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/dto/provider/ProviderResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/provider-product-service/src/main/java/com/example/provider_product_service/dto/provider/ProviderResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/FinancialGoalRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/FinancialGoalRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/GoalContributionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/goal-service/src/main/java/com/example/goal_service/repository/GoalContributionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/repository/InvestmentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/investment-service/src/main/java/com/example/investment_service/repository/InvestmentRepository.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -243,14 +244,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1793946650242</updated>
-    </task>
-    <task id="LOCAL-00010" summary="added employment and income sources for customer">
-      <option name="closed" value="true" />
-      <created>1794042309562</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1794042309562</updated>
     </task>
     <task id="LOCAL-00011" summary="added nominees for customer">
       <option name="closed" value="true" />
@@ -636,7 +629,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798438181121</updated>
     </task>
-    <option name="localTasksCounter" value="59" />
+    <task id="LOCAL-00059" summary="provider product serializable FIX.">
+      <option name="closed" value="true" />
+      <created>1798512890323</created>
+      <option name="number" value="00059" />
+      <option name="presentableId" value="LOCAL-00059" />
+      <option name="project" value="LOCAL" />
+      <updated>1798512890324</updated>
+    </task>
+    <option name="localTasksCounter" value="60" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -661,7 +662,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="group chat frontend implemented" />
     <MESSAGE value="group chat management (add/remove members) - backend" />
     <MESSAGE value="group chat management (add/remove members) - frontend" />
     <MESSAGE value="updated README.md" />
@@ -686,6 +686,7 @@
     <MESSAGE value="updated server port and kafka configs" />
     <MESSAGE value="backend + frontend deployed." />
     <MESSAGE value="resolved cors URL for providerProduct service" />
-    <option name="LAST_COMMIT_MESSAGE" value="resolved cors URL for providerProduct service" />
+    <MESSAGE value="provider product serializable FIX." />
+    <option name="LAST_COMMIT_MESSAGE" value="provider product serializable FIX." />
   </component>
 </project>
